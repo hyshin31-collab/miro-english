@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>미로를 위한 회화</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--ink:#1c2541;--soft:#5b6580;--line:#dbe0ec;--bg:#f2f4f9;--card:#fff;--blue:#2446c8;--blue-bg:#e8edfd;--red:#c92038;--red-bg:#fdecee;--mark:#fff0a6;--ok:#14734a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:640px;margin:0 auto;padding:16px 16px 120px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:10px;padding:8px 14px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #8fa5f2;outline-offset:2px}
+h1{font-size:24px;line-height:1.3;margin:4px 0 4px}
+h2{font-size:18px;margin:24px 0 8px}
+p{margin:0 0 12px}
+.soft{color:var(--soft);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px}
+.pri{background:var(--blue);color:#fff;font-weight:700}
+.sec{background:var(--blue-bg);color:var(--blue);font-weight:500}
+.ghost{color:var(--soft)}
+.wide{width:100%;min-height:52px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>.grow{flex:1;min-width:0}
+input[type=text],input[type=password],textarea{width:100%;padding:12px;border:1px solid #b9c1d6;border-radius:10px;background:#fff;margin:4px 0 14px}
+textarea{min-height:110px;resize:vertical}
+label{font-weight:500;font-size:15px}
+.seg{display:flex;background:#e3e7f2;border-radius:12px;padding:3px;margin:4px 0 14px}
+.seg button{flex:1;padding:6px 4px;font-size:15px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px #1c254126}
+.item{display:block;width:100%;text-align:left}
+.item b{display:block;font-size:17px}
+/* 대본 */
+.ln{display:grid;grid-template-columns:1fr 44px;gap:0 8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ln.on{background:var(--mark);margin:0 -16px;padding:12px 16px}
+.who{font-size:13px;color:var(--soft);font-weight:500}
+.who.me{color:var(--blue)}
+.tx{font-size:18px;line-height:1.45}
+.ko b{color:var(--ink)}
+.py{font-size:14px;color:var(--soft)}
+.ko{font-size:15px;color:var(--soft)}
+.ic{width:44px;height:44px;padding:0;display:grid;place-items:center;color:var(--blue)}
+.ic svg{width:22px;height:22px;fill:currentColor}
+.star{color:#b4bccf}.star[aria-pressed=true]{color:#d99a00}
+.bar{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+/* 빨간펜 */
+.old{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.new{font-size:18px;font-weight:700;color:var(--red);margin:2px 0}
+.why{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;font-size:15px}
+.tag{font-size:13px;font-weight:700;color:var(--red);background:var(--red-bg);border-radius:6px;padding:2px 8px}
+.tag.b{color:var(--blue);background:var(--blue-bg)}
+/* 드릴 */
+.old{font-size:16px}.new.b{color:var(--blue)}
+.big{font-size:19px;font-weight:700;line-height:1.45;padding:6px 0}
+.ans{font-size:19px;font-weight:700;line-height:1.4;color:var(--blue)}
+.chk{display:inline-block;background:var(--mark);border-radius:6px;padding:2px 8px;font-size:14px;margin-top:4px}
+.ol{margin:8px 0 12px;padding-left:22px}
+.mk{flex:1;border:1px solid #b9c1d6;font-size:15px;padding:6px}
+.mk[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.face{text-align:center;padding:28px 16px;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.cnt{font-size:56px;font-weight:700;line-height:1.2;text-align:center;color:var(--blue);font-variant-numeric:tabular-nums}
+.miss{color:var(--red);font-weight:700;text-decoration:underline}
+.cmp{background:var(--bg);border-radius:10px;padding:10px 12px;margin:4px 0}
+.rec{margin:6px auto 4px}.dock p{margin:0 0 6px}
+.rec{width:72px;height:72px;border-radius:50%;background:var(--red);display:block;margin:20px auto 6px;position:relative}
+.rec::after{content:"";position:absolute;inset:23px;background:#fff;border-radius:50%}
+.rec.on::after{border-radius:6px}
+.rec.on{box-shadow:0 0 0 8px var(--red-bg)}
+.c{text-align:center}
+audio{width:100%;margin:8px 0}
+summary{cursor:pointer;min-height:28px}
+#toast{position:fixed;left:16px;right:16px;bottom:24px;max-width:608px;margin:auto;background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px;z-index:9}
+#busy{position:fixed;inset:0;background:#f2f4f9ee;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;z-index:8;padding:24px}
+.spin{width:42px;height:42px;border:4px solid #cfd7f0;border-top-color:var(--blue);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:4s}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="busy" hidden><div class="spin"></div><div id="busyText" role="status"></div></div>
+<div id="toast" role="alert" hidden></div>
+
+<script>
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plain = s => String(s ?? '').replace(/\*\*/g, '');
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*\*/g, '');
+const store = { get(k){ try { return localStorage.getItem('rp_'+k) || ''; } catch(e){ return ''; } }, set(k,v){ try { localStorage.setItem('rp_'+k, v); } catch(e){} } };
+const S = { pin: store.get('pin'), name: store.get('name'), items: [], text: '', title: '', newLang: store.get('lang') || '영어',
+  conv: null, tab: 'script', lang: 'en', orig: false, showKo: true, rate: 1, upload: store.get('upload') !== 'no', drill: null, sec: +store.get('sec') || 5 };
+const ICON = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.500-4zM14 3.200v2.100a7 7 0 0 1 0 13.400v2.100a9 9 0 0 0 0-17.600z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 17.300 6.200 3.700-1.600-7L22 9.200l-7.200-.6L12 2 9.200 8.600 2 9.200 7.500 14l-1.700 7z"/></svg>'
+};
+
+/* 서버: 앱스크립트 웹 앱(/exec) 주소. 링크 뒤에 #주소 를 붙여 보내면 자동으로 채워집니다. */
+function server(u){ const m = String(u).trim().match(/^https:\/\/script\.google\.com\/(?:a\/(?:macros\/)?[^/]+\/)?(?:macros\/)?s\/([\w-]+)\/exec/); return m ? `https://script.google.com/macros/s/${m[1]}/exec` : ''; }
+const fromLink = server(decodeURIComponent(location.hash.slice(1)));
+if (fromLink) store.set('server', fromLink);
+S.server = fromLink || store.get('server');
+async function api(action, data){
+  let r;
+  try { r = await (await fetch(S.server, { method: 'POST', body: JSON.stringify({ pin: S.pin, action, data: data || {} }) })).json(); }
+  catch(e){ throw new Error("구글 시트에 연결하지 못했습니다. 인터넷 연결과, 앱스크립트 배포의 액세스 권한이 '모든 사용자'인지 확인해 주세요."); }
+  if (r.error) throw new Error(r.error);
+  return r.data;
+}
+let toastT;
+function toast(m){ const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4500); }
+async function busy(msg, fn){
+  $('#busyText').textContent = msg; $('#busy').hidden = false;
+  try { return await fn(); }
+  catch(e){
+    if (/^PIN:/.test(e.message)) { S.pin = ''; store.set('pin',''); login(); toast('비밀번호가 맞지 않습니다.'); }
+    else toast(e.message);
+  }
+  finally { $('#busy').hidden = true; }
+}
+
+/* 읽어주기 */
+const synth = window.speechSynthesis;
+let voices = [], playId = 0;
+if (synth) { const load = () => voices = synth.getVoices(); load(); if (synth.addEventListener) synth.addEventListener('voiceschanged', load); else synth.onvoiceschanged = load; }
+const detect = t => /[\uac00-\ud7a3]/.test(t) ? 'ko-KR' : /[\u4e00-\u9fff]/.test(t) ? 'zh-CN' : 'en-US';
+function speak(text, pitch){
+  return new Promise(done => {
+    text = plain(text).replace(/\s*\/\s*/g, ', ');
+    const lang = detect(text), u = new SpeechSynthesisUtterance(text), pre = lang.slice(0,2);
+    const norm = v => v.lang.replace('_','-');
+    const v = voices.find(v => norm(v) === lang && !v.localService) || voices.find(v => norm(v) === lang) || voices.find(v => norm(v).startsWith(pre));
+    u.lang = lang; if (v) u.voice = v; u.rate = S.rate; u.pitch = pitch || 1;
+    u.onend = () => done(true);
+    u.onerror = e => { if (!/interrupted|canceled/.test(e.error)) toast('이 기기에서 음성을 재생하지 못했습니다. 크롬이나 사파리에서 열어 주세요.'); done(false); };
+    speak.u = u; synth.speak(u);
+  });
+}
+function stop(){ playId++; if (synth) synth.cancel(); mark(-1); const b = $('#all'); if (b) b.textContent = '전체 듣기'; }
+function mark(i){
+  document.querySelectorAll('.ln').forEach((e,n) => { e.classList.toggle('on', n === i); if (n === i) e.scrollIntoView({block:'center', behavior:'smooth'}); });
+}
+async function playAll(list){
+  if (!synth) return toast('이 브라우저는 읽어주기를 지원하지 않습니다. 크롬이나 사파리에서 열어 주세요.');
+  if ($('#all') && $('#all').textContent === '멈추기') return stop();
+  stop(); const id = playId; if ($('#all')) $('#all').textContent = '멈추기';
+  const who = [...new Set(list.map(l => l.speaker))];
+  for (let i = 0; i < list.length; i++) {
+    if (id !== playId) return;
+    mark(i);
+    if (list[i].text && !await speak(list[i].text, who.indexOf(list[i].speaker) % 2 ? .85 : 1.1)) break;
+  }
+  if (id === playId) stop();
+}
+function playOne(text){ if (!synth) return playAll([]); stop(); if (text) speak(text); }
+
+/* 화면 */
+const seg = (act, cur, opts) => `<div class="seg">${opts.map(([v,t]) => `<button data-act="${act}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join('')}</div>`;
+const T = o => S.lang === 'zh' ? o.zh : o.en;
+const Py = o => S.lang === 'zh' && o.pinyin ? `<div class="py">${esc(o.pinyin)}</div>` : '';
+
+function login(){
+  app.innerHTML = `<h1>미로를 위한 회화</h1><p class="soft">내가 나눈 대화를 고쳐서, 입에 붙을 때까지.</p>
+  <form id="login" class="card"><label for="nm">이름</label><input type="text" id="nm" value="${esc(S.name)}" placeholder="연습 기록에 남을 이름" autocomplete="name" required>
+  <label for="pw">앱 비밀번호</label><input type="password" id="pw" autocomplete="current-password" required>
+  <div ${S.server ? 'hidden' : ''}><label for="sv">앱스크립트 주소</label><input type="text" id="sv" value="${esc(S.server)}" placeholder="https://script.google.com/…/exec" inputmode="url" autocapitalize="off"></div><button class="pri wide">들어가기</button>
+  ${S.server ? '<button type="button" class="ghost wide" data-act="server">앱스크립트 주소 바꾸기</button>' : ''}</form>`;
+  $('#login').onsubmit = e => { e.preventDefault(); const u = server($('#sv').value); if (!u) return toast('앱스크립트 주소는 /exec로 끝나는 웹 앱 주소여야 합니다.'); S.server = u; store.set('server', u); S.name = $('#nm').value.trim(); S.pin = $('#pw').value.trim(); home(); };
+}
+async function home(){
+  stop(); dropRec();
+  const r = await busy('불러오는 중', () => api('list')); if (!r) { if (!app.innerHTML) login(); return; }
+  S.items = r.items; S.conv = null; S.drill = null; store.set('pin', S.pin); store.set('name', S.name);
+  app.innerHTML = `<h1>내 대화</h1><p class="soft">${esc(S.name)}님, 오늘은 어떤 대화를 연습할까요?</p>
+  <button class="pri wide" data-act="new">새 대화 만들기</button>` +
+  (S.items.length ? S.items.map(c => `<button class="card item" data-act="open" data-v="${esc(c.id)}"><b>${esc(c.title)}</b><span class="soft">${esc(c.date)} · ${esc(c.lang)} · ${esc(c.count)}문장</span></button>`).join('')
+   : `<div class="card"><p>아직 저장한 대화가 없습니다. 학습 노트를 붙여넣으면 대본, 다듬기, 복습 드릴로 나눠 줍니다.</p><button class="sec wide" data-act="sample">예시 대화로 먼저 보기</button></div>`);
+  scrollTo(0,0);
+}
+function make(){
+  app.innerHTML = `<button class="ghost" data-act="home">← 내 대화</button><h1>새 대화 만들기</h1>
+  <label for="ttl">제목 (비워도 됩니다)</label><input type="text" id="ttl" value="${esc(S.title)}" placeholder="예: 서비스센터와 이직">
+  <label for="txt">학습 노트 붙여넣기</label><textarea id="txt" style="min-height:220px" placeholder="릴리: Hey, what's new? 헤이, 요즘 뭐 새로운 거 있어?&#10;나: I went to a department store. 백화점에 갔어.&#10;&#10;Drill1&#10;백화점 갔다가 햄버거 먹으러 갔어.&#10;힌트: I went to a department store, and then grabbed a burger.&#10;체크 포인트: a 관사 + grabbed a burger">${esc(S.text)}</textarea>
+  <button class="pri wide" data-act="note">대본과 드릴로 나누기</button>
+  <details class="card"><summary><b>노트는 어떻게 써야 하나요?</b></summary>
+    <p style="margin-top:10px"><b>대화</b><br>이름: 문장 한글 뜻</p><p><b>중국어</b><br>이름: 문장 (병음) — 한글 뜻</p><p><b>드릴</b><br>Drill1 아래에 한글 문장, 힌트:, 체크 포인트: 순서</p><p><b>다듬기 차트</b><br>대화창의 표를 그대로 복사해 붙여넣기</p>
+    <p class="soft">ChatGPT나 Claude의 답은 PDF보다 대화창에서 복사해야 표까지 잘 들어갑니다.</p></details>
+  <details class="card"><summary><b>캡처만 있을 때</b></summary>
+    <p style="margin-top:10px">요청문을 복사해 ChatGPT나 Claude에 캡처와 함께 보내고, 받은 답을 위 칸에 그대로 붙여넣으세요.</p>
+    ${seg('newLang', S.newLang, [['영어','영어'],['중국어','중국어'],['영어+중국어','둘 다']])}<button class="sec wide" data-act="copy">요청문 복사</button><textarea id="ask" aria-label="요청문" hidden readonly></textarea></details>`;
+}
+async function open(id, tab){
+  const c = await busy('대화를 여는 중', () => api('get', { id })); if (!c) return;
+  S.conv = c; S.lang = c.lang === '중국어' ? 'zh' : 'en'; S.tab = tab || 'script'; S.orig = false; S.drill = null; conv(); scrollTo(0,0);
+}
+function head(){
+  const c = S.conv;
+  return `<button class="ghost" data-act="home">← 내 대화</button><h1>${esc(c.title)}</h1><p class="soft">${esc(c.date)} · ${esc(c.lang)}</p>
+  ${seg('tab', S.tab, [['script','대본'],['points','다듬기'],['drill','복습 드릴']])}
+  ${c.lang === '영어+중국어' ? seg('lang', S.lang, [['en','English'],['zh','中文']]) : ''}`;
+}
+const scriptList = () => S.conv.lines.map(l => ({ speaker: l.speaker, text: plain(S.orig ? l.original : T(l)) }));
+function conv(){
+  stop(); const c = S.conv;
+  if (S.tab === 'script') {
+    app.innerHTML = head() + `<div class="bar"><div class="row"><button class="pri grow" id="all" data-act="all">전체 듣기</button>
+      <button class="sec" data-act="rate" aria-label="읽는 속도">${S.rate}배속</button></div></div>
+      <div class="row"><button class="ghost" data-act="orig">${S.orig ? '다듬은 문장 보기' : '원문 보기'}</button><button class="ghost" data-act="ko">${S.showKo ? '한글 숨기기' : '한글 보기'}</button></div>
+      <div class="card">${c.lines.map((l,i) => `<div class="ln"><div><div class="who ${l.speaker === '나' ? 'me' : ''}">${esc(l.speaker)}</div>
+        <div class="tx">${S.orig ? esc(l.original) : fmt(T(l))}</div>${S.orig ? '' : Py(l)}${S.showKo ? `<div class="ko">${fmt(l.ko)}</div>` : ''}</div>
+        <button class="ic" data-act="line" data-v="${i}" aria-label="이 문장 듣기">${ICON.play}</button></div>`).join('')}</div>
+      <button class="ghost wide" data-act="remove">이 대화 지우기</button>`;
+  } else if (S.tab === 'points') {
+    const mine = x => !x.lang || x.lang === S.lang, pt = c.points.filter(mine), tips = c.tips.filter(mine);
+    app.innerHTML = head() + `<h2>다듬어 볼 표현 ${pt.length}개</h2>` + (pt.map(p => { const err = p.type === '오류 수정'; return `<div class="card"><div class="row"><span class="tag ${err ? '' : 'b'}">${esc(p.type)}</span><span class="soft">${esc(p.cat)}</span></div>
+      <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="grow" style="padding-top:8px"><div class="${err ? 'old' : 'soft'}" style="font-size:16px">${esc(p.before)}</div>${p.beforePinyin ? `<div class="py"><i>${esc(p.beforePinyin)}</i></div>` : ''}
+      <div class="new ${err ? '' : 'b'}">${esc(p.after)}</div>${p.afterPinyin ? `<div class="py"><i>${esc(p.afterPinyin)}</i></div>` : ''}</div>
+      <button class="ic" data-act="say" data-v="${esc(p.after)}" aria-label="듣기">${ICON.play}</button></div><div class="why">${esc(p.why)}</div></div>`; }).join('') || '<div class="card">이 언어로 다듬을 표현은 없습니다. 시트의 [포인트] 탭에 직접 적어도 됩니다.</div>') +
+      (c.phrases.length ? `<h2>입에 붙일 표현</h2>` + c.phrases.map(p => { const e = S.lang === 'zh' ? p.exZh : p.exEn; return `<div class="card"><div class="tx"><b>${esc(T(p))}</b></div>${Py(p)}<div class="ko">${esc(p.ko)}</div>
+      ${e ? `<div class="why row" style="flex-wrap:nowrap"><div class="grow"><div>${esc(e)}</div>${S.lang === 'zh' ? `<div class="py">${esc(p.exPinyin)}</div>` : ''}<div class="ko">${esc(p.exKo)}</div></div><button class="ic" data-act="say" data-v="${esc(e)}" aria-label="예문 듣기">${ICON.play}</button></div>` : ''}</div>`; }).join('') : '') +
+      (tips.length ? `<h2>복습 팁</h2>` + tips.map(t => `<div class="card"><b>${esc(t.title)}</b><div>${fmt(t.body)}</div></div>`).join('') : '') +
+      `<button class="pri wide" data-act="tab" data-v="drill">드릴로 넘어가기</button>`;
+  } else drillHome();
+}
+
+/* 드릴: 세 문장이 한 세트 */
+function sets(){
+  const c = S.conv, zh = S.lang === 'zh', out = [], by = {};
+  c.drills.forEach(r => { const text = zh ? r.zh : r.en; if (!text || !r.ko) return;
+    if (!by[r.set]) out.push(by[r.set] = { name: 'Drill ' + r.set, theme: r.theme, items: [] });
+    by[r.set].items.push({ ko: r.ko, text, pinyin: zh ? r.pinyin : '', check: zh ? r.checkZh : r.check }); });
+  const chunk = (list, name, theme) => { for (let i = 0; i < list.length; i += 3) out.push({ name: list.length > 3 ? `${name} ${i / 3 + 1}` : name, theme, items: list.slice(i, i + 3) }); };
+  if (!out.length) chunk(c.phrases.map(p => ({ ko: p.exKo, text: zh ? p.exZh : p.exEn, pinyin: zh ? p.exPinyin : '' })).filter(p => p.text && p.ko), 'Drill', '주요 표현 예문');
+  chunk(c.lines.filter(l => l.star && T(l) && l.ko).map(l => ({ ko: plain(l.ko), text: plain(T(l)), pinyin: zh ? l.pinyin : '' })), '내 드릴', '직접 고른 문장');
+  return out;
+}
+function drillHome(){
+  app.innerHTML = head() + `<div class="card soft"><b>1차</b> 문장을 ${S.sec}초 보고 외운 뒤, 가려지면 녹음해요.<br><b>2차</b> 해석만 보고 떠올려서 녹음해요.</div>` +
+  sets().map((s,i) => `<div class="card"><b style="font-size:18px">${esc(s.name)}</b> <span class="soft">${esc(s.theme)}</span>
+    <ol class="ol">${s.items.map(x => `<li>${esc(x.ko)}</li>`).join('')}</ol>
+    <div class="row"><button class="sec grow" data-act="start" data-v="${i}-1">1차 외워서 녹음</button><button class="pri grow" data-act="start" data-v="${i}-2">2차 해석만 보고</button></div></div>`).join('') +
+  `<label class="row" style="min-height:44px"><input type="checkbox" id="up" ${S.upload ? 'checked' : ''} style="width:22px;height:22px"> 녹음을 구글 드라이브에 저장</label>
+  <h2>내 드릴에 넣을 문장</h2><p class="soft">별을 켜면 대본 문장이 세 개씩 묶여 드릴로 나옵니다.</p>
+  <div class="card">${S.conv.lines.map((l,i) => `<div class="ln"><div><div>${esc(plain(T(l)))}</div><div class="ko">${esc(plain(l.ko))}</div></div>
+  <button class="ic star" data-act="star" data-v="${i}" aria-pressed="${l.star}" aria-label="드릴에 넣기">${ICON.star}</button></div>`).join('')}</div>`;
+  $('#up').onchange = e => { S.upload = e.target.checked; store.set('upload', S.upload ? 'yes' : 'no'); };
+}
+function start(i, stage){
+  dropRec(); const s = sets()[i];
+  S.drill = { i, stage, name: s.name, items: s.items, round: 1 };
+  again(s.items); drill(); scrollTo(0,0);
+}
+function again(items){ Object.assign(S.drill, { items, n: 0, phase: 'ready', clips: [], marks: {} }); }
+
+/* 마이크는 한 번 켜서 세 문장 동안 쓰고, 정답지가 나오면 끕니다. */
+let mic = null, rec = null, tick = null, run = 0, ear = null;
+function dropRec(){
+  run++; clearInterval(tick);
+  if (rec) { clearTimeout(rec.t); rec.cancel = true; if (rec.mr.state !== 'inactive') rec.mr.stop(); rec = null; }
+  if (mic) { mic.getTracks().forEach(t => t.stop()); mic = null; }
+  if (ear) { ear.abort(); ear = null; }
+  if (S.drill) { S.drill.clips.forEach(c => c && URL.revokeObjectURL(c.url)); S.drill.clips = []; }
+}
+async function go(){
+  stop(); const d = S.drill, id = ++run; d.mute = false;
+  try {
+    if (!window.MediaRecorder) throw 0;
+    const m = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (id !== run) return m.getTracks().forEach(t => t.stop());
+    mic = m;
+  } catch(e){ if (id !== run) return; d.mute = true; toast({ NotAllowedError: '마이크가 막혀 있어 녹음 없이 진행합니다. 주소창의 자물쇠(사이트 설정)에서 마이크를 허용해 주세요.', NotFoundError: '연결된 마이크가 없어 녹음 없이 진행합니다.', NotReadableError: '다른 앱이 마이크를 쓰고 있어 녹음 없이 진행합니다. 통화나 녹음 앱을 닫아 주세요.' }[e && e.name] || '이 브라우저에서는 녹음할 수 없습니다. 크롬이나 사파리에서 열어 주세요.'); }
+  turn();
+}
+/* 한 문장: 1차는 보여 준 뒤 가리고 녹음, 2차는 해석만 보고 바로 녹음 */
+function turn(){
+  const d = S.drill; clearInterval(tick);
+  if (d.stage === 2) return listen();
+  d.phase = 'show'; d.left = S.sec; drill(); scrollTo(0,0);
+  tick = setInterval(() => { d.left--; if (d.left > 0) { $('#cnt').textContent = d.left; return; } clearInterval(tick); listen(); }, 1000);
+}
+function listen(){
+  const d = S.drill; d.phase = 'rec';
+  if (mic) {
+    const type = ['audio/mp4','audio/webm'].find(t => MediaRecorder.isTypeSupported(t)), chunks = [];
+    const mr = new MediaRecorder(mic, type ? { mimeType: type, audioBitsPerSecond: 48000 } : {}), me = rec = { mr };
+    mr.ondataavailable = e => chunks.push(e.data);
+    mr.onstop = () => {
+      clearTimeout(me.t); if (me.cancel) return; rec = null;
+      const blob = new Blob(chunks, { type: mr.mimeType || type }); d.clips[d.n] = { blob, url: URL.createObjectURL(blob) }; next();
+    };
+    mr.start(); me.t = setTimeout(() => mr.state !== 'inactive' && mr.stop(), 40000);
+  }
+  drill(); scrollTo(0,0);
+}
+function next(){
+  const d = S.drill; d.n++;
+  if (d.n < d.items.length) return turn();
+  if (mic) { mic.getTracks().forEach(t => t.stop()); mic = null; }
+  d.phase = 'check'; drill(); scrollTo(0,0);
+}
+function drill(){
+  stop(); const d = S.drill, n = d.items.length, x = d.items[d.n], top = `<button class="ghost" data-act="quit">← 드릴 그만하기</button><h1>${esc(d.name)} · ${d.stage}차</h1>`;
+  if (d.phase === 'ready') {
+    app.innerHTML = top + (d.stage === 1
+      ? `<div class="card"><ol class="ol"><li>외울 문장이 <b>${S.sec}초</b> 동안 보입니다.</li><li>문장이 가려지고 <b>녹음이 저절로 켜집니다.</b></li><li>${n}문장이 끝나면 정답지와 내 녹음을 맞춰 봅니다.</li></ol></div>
+        <label>문장을 보여 주는 시간</label>${seg('sec', S.sec, [[3,'3초'],[5,'5초'],[8,'8초'],[12,'12초']])}`
+      : `<div class="card"><ol class="ol"><li><b>한글 해석만</b> 보입니다.</li><li>녹음이 바로 켜지니, 떠올려서 말하세요.</li><li>막혀도 넘어가고, ${n}문장이 끝나면 정답지를 봅니다.</li></ol></div>`) +
+      `${d.round > 1 ? `<p>'다시 할래요'로 표시한 ${n}문장만 한 번 더 합니다.</p>` : ''}<button class="pri wide" data-act="go">시작하기</button>
+      ${d.stage === 1 ? `<details class="card"><summary><b>먼저 들어 보기</b></summary>${d.items.map(x => `<div class="ln"><div><div>${esc(x.text)}</div><div class="ko">${esc(x.ko)}</div></div><button class="ic" data-act="say" data-v="${esc(x.text)}" aria-label="듣기">${ICON.play}</button></div>`).join('')}</details>` : ''}`;
+  } else if (d.phase === 'show') {
+    app.innerHTML = top + `<p class="soft">${n}문장 중 ${d.n + 1}번째 · 지금 외우세요</p><div class="card face"><div class="ko">${esc(x.ko)}</div><div class="ans" style="font-size:23px">${esc(x.text)}</div>${x.pinyin ? `<div class="py">${esc(x.pinyin)}</div>` : ''}${x.check ? `<div><span class="chk">체크: ${esc(x.check)}</span></div>` : ''}</div>
+      <div class="cnt" id="cnt">${d.left}</div><button class="ghost wide" data-act="skip">다 외웠어요, 바로 녹음</button>`;
+  } else if (d.phase === 'rec') {
+    app.innerHTML = top + `<p class="soft">${n}문장 중 ${d.n + 1}번째 · ${d.stage === 1 ? '방금 본 문장을 말하세요' : '해석을 보고 말하세요'}</p><div class="card face"><div class="big" style="font-size:23px">${esc(x.ko)}</div></div>
+      <button class="rec on" data-act="said" aria-label="다 말했어요" style="margin-top:22px"></button><p class="c">${d.mute ? '소리 내어 말한 뒤 누르세요.' : '<b style="color:var(--red)">녹음 중</b> · 다 말했으면 누르세요.'}</p>
+      ${d.stage === 1 ? '<button class="ghost wide" data-act="redo">문장 다시 보기</button>' : ''}`;
+  } else if (d.phase === 'check') {
+    app.innerHTML = top + `<h2 style="margin-top:4px">정답지</h2><p class="soft">내 녹음을 듣고 정답과 같은지 표시하세요.</p>` + d.items.map((x,i) => `<div class="card"><div class="ko">${i + 1}. ${esc(x.ko)}</div>
+      <div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><div class="ans">${esc(x.text)}</div>${x.pinyin ? `<div class="py">${esc(x.pinyin)}</div>` : ''}${x.check ? `<div class="chk">체크: ${esc(x.check)}</div>` : ''}</div><button class="ic" data-act="say" data-v="${esc(x.text)}" aria-label="정답 듣기">${ICON.play}</button></div>
+      ${d.clips[i] ? `<div class="soft" style="margin-top:8px">내 녹음</div><audio controls src="${d.clips[i].url}"></audio>` : ''}
+      ${SR ? `<button class="sec" style="width:100%;margin:4px 0" data-act="hear" data-v="${i}">한 번 더 말해서 글자로 확인</button><div id="hr${i}" aria-live="polite"></div>` : ''}
+      <div class="row" style="margin-top:8px">${[['again','다시 할래요'],['good','정답대로 했어요']].map(([v,t]) => `<button class="mk" data-act="mark" data-v="${i}-${v}" aria-pressed="false">${t}</button>`).join('')}</div></div>`).join('') +
+      `<button class="pri wide" id="fin" data-act="finish" disabled>모두 표시하면 저장할 수 있어요</button>`;
+  } else {
+    const more = sets()[d.i + 1];
+    app.innerHTML = `<h1>${esc(d.name)} · ${d.stage}차 완료</h1><div class="card"><p>모든 문장을 정답대로 말했습니다.${d.round > 1 ? ` ${d.round}번 만에 끝냈어요.` : ''}</p>
+      ${d.stage === 1 ? `<button class="pri wide" data-act="start" data-v="${d.i}-2">2차: 해석만 보고 말하기</button>` : more ? `<button class="pri wide" data-act="start" data-v="${d.i + 1}-1">다음: ${esc(more.name)}</button>` : ''}<button class="sec wide" data-act="quit">드릴 목록으로</button></div>`;
+  }
+}
+
+/* 휴대폰의 받아쓰기로 말한 문장을 글자로 바꿔 정답과 비교합니다. 지원하는 브라우저에서만 보입니다. */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function hear(i){
+  if (ear) { ear.stop(); return; }
+  stop(); document.querySelectorAll('audio').forEach(a => a.pause());
+  const box = $('#hr' + i), x = S.drill.items[i], btn = $(`[data-act="hear"][data-v="${i}"]`), r = ear = new SR(); let got = false;
+  r.lang = detect(x.text); r.interimResults = false; r.maxAlternatives = 1;
+  btn.textContent = '듣고 있어요. 지금 말하세요'; box.textContent = '';
+  r.onresult = e => { got = true; box.innerHTML = compare(x.text, [...e.results].map(q => q[0].transcript).join(' ')); };
+  r.onerror = e => { if (e.error === 'aborted') got = true; else if (e.error !== 'no-speech') { got = true; box.textContent = '이 기기에서는 받아쓰기를 쓸 수 없습니다. 녹음을 듣고 확인해 주세요.'; } };
+  r.onend = () => { if (ear === r) ear = null; btn.textContent = '한 번 더 말해서 글자로 확인'; if (!got) box.textContent = '말소리를 듣지 못했습니다. 다시 눌러 주세요.'; };
+  try { r.start(); } catch(e){ ear = null; r.onerror({ error: 'start' }); r.onend(); }
+}
+function compare(answer, said){
+  const zh = detect(answer) === 'zh-CN', cut = t => (zh ? t.match(/[\u4e00-\u9fff]|[A-Za-z0-9]+/g) : t.replace(/[’‘]/g, "'").match(/[A-Za-z0-9]+(?:'[A-Za-z]+)*/g)) || [];
+  const a = cut(answer), b = cut(said), low = w => w.toLowerCase(), L = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = low(a[i]) === low(b[j]) ? L[i+1][j+1] + 1 : Math.max(L[i+1][j], L[i][j+1]);
+  let i = 0, j = 0; const out = [];
+  while (i < a.length) { if (j < b.length && low(a[i]) === low(b[j])) { out.push(esc(a[i])); i++; j++; } else if (j < b.length && L[i][j+1] > L[i+1][j]) j++; else { out.push(`<span class="miss">${esc(a[i])}</span>`); i++; } }
+  const all = L[0][0] === a.length;
+  return `<div class="cmp"><b>${all ? '빠진 말 없이 모두 말했어요' : `${a.length}${zh ? '글자' : '단어'} 중 ${L[0][0]}개가 맞았어요`}</b><div>${out.join(zh ? '' : ' ')}</div><div class="soft">들린 말: ${esc(said)}</div></div>`;
+}
+
+async function saveLog(d, items, clips, marks){
+  const base = { id: S.conv.id, name: S.name, stage: d.stage, lang: S.lang === 'zh' ? '중국어' : '영어' }, title = S.conv.title; let bad = 0;
+  for (let i = 0; i < items.length; i++) {
+    const row = { ...base, label: `${title} ${d.name}-${i + 1}`, items: [{ ko: items[i].ko, answer: items[i].text, result: marks[i] === 'good' ? '성공' : '다시' }] };
+    try {
+      if (clips[i] && S.upload) { row.mime = clips[i].blob.type.split(';')[0]; row.audio = await b64(clips[i].blob); }
+      await api('log', row).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => api('log', row)));
+    } catch(e){ bad++; }
+  }
+  if (bad) toast(`연습 기록 ${bad}개를 저장하지 못했습니다. 인터넷 연결을 확인해 주세요.`);
+}
+const b64 = f => new Promise((a,b) => { const r = new FileReader(); r.onload = () => a(r.result.split(',')[1]); r.onerror = b; r.readAsDataURL(f); });
+
+/* 버튼 */
+const ACT = {
+  server(v, b){ b.hidden = true; $('#sv').parentNode.hidden = false; $('#sv').focus(); },
+  home, new(){ S.text = S.title = ''; make(); }, open: v => open(v),
+  async sample(){ const r = await busy('예시를 넣는 중', () => api('sample')); if (r) open(r.id); },
+  newLang(v, b){ S.newLang = v; store.set('lang', v); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); },
+  async note(){
+    S.text = $('#txt').value; S.title = $('#ttl').value; if (!S.text.trim()) return toast('학습 노트를 붙여넣어 주세요.');
+    const r = await busy('노트를 나누는 중', () => api('note', { text: S.text, title: S.title })); if (!r) return;
+    await open(r.id); toast(`대본 ${r.lines}줄, 다듬기 ${r.points}개, 드릴 ${r.drills}문장을 찾았습니다.${r.drills ? '' : ' 복습 드릴에서 별을 켜 드릴을 만들어 보세요.'}`);
+  },
+  async copy(){
+    const r = await busy('요청문을 준비하는 중', () => api('prompt', { lang: S.newLang })); if (!r) return;
+    try { await navigator.clipboard.writeText(r.prompt); toast('복사했습니다. AI 대화창에 캡처와 함께 붙여넣으세요.'); }
+    catch(e){ const t = $('#ask'); t.hidden = false; t.value = r.prompt; t.select(); toast('아래 칸의 글을 길게 눌러 복사해 주세요.'); }
+  },
+  tab(v){ S.tab = v; conv(); }, lang(v){ S.lang = v; conv(); }, orig(){ S.orig = !S.orig; conv(); }, ko(){ S.showKo = !S.showKo; conv(); },
+  rate(v, b){ S.rate = { 1: .8, .8: .6, .6: 1 }[S.rate]; b.textContent = S.rate + '배속'; },
+  all(){ playAll(scriptList()); }, line(v){ playOne(scriptList()[v].text); }, say(v){ playOne(v); },
+  async star(v){
+    const l = S.conv.lines[v]; l.star = !l.star; const y = scrollY; conv(); scrollTo(0, y);
+    try { await api('star', { id: S.conv.id, no: l.no, on: l.star }); } catch(e){ l.star = !l.star; if (S.conv && S.tab === 'drill' && !S.drill) conv(); toast('저장하지 못했습니다. 다시 눌러 주세요.'); }
+  },
+  async remove(v, b){
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '한 번 더 누르면 지워집니다'; b.style.color = 'var(--red)'; return; }
+    if (await busy('지우는 중', () => api('remove', { id: S.conv.id }))) home();
+  },
+  start(v){ const [i, st] = v.split('-'); start(+i, +st); }, quit(){ dropRec(); S.drill = null; S.tab = 'drill'; conv(); scrollTo(0,0); },
+  go, skip(){ clearInterval(tick); listen(); }, sec(v){ S.sec = +v; store.set('sec', v); drill(); }, hear(v){ hear(+v); },
+  said(){ if (rec) { if (rec.mr.state !== 'inactive') rec.mr.stop(); } else if (!mic) next(); },
+  redo(){ if (rec) { clearTimeout(rec.t); rec.cancel = true; if (rec.mr.state !== 'inactive') rec.mr.stop(); rec = null; } turn(); },
+  mark(v, b){
+    const d = S.drill, [i, m] = v.split('-'); d.marks[i] = m; b.parentNode.querySelectorAll('.mk').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (d.items.every((x,k) => d.marks[k])) { const f = $('#fin'); f.disabled = false; f.textContent = d.items.some((x,k) => d.marks[k] === 'again') ? '저장하고 표시한 문장만 한 번 더' : '저장하고 마치기'; }
+  },
+  finish(){
+    const d = S.drill, left = d.items.filter((x,i) => d.marks[i] === 'again'); saveLog(d, d.items, d.clips.slice(), d.marks);
+    dropRec(); if (left.length) { d.round++; again(left); } else d.phase = 'end';
+    drill(); scrollTo(0,0);
+  }
+};
+function dropRecOnly(){ const c = clip; clip = null; dropRec(); clip = c; }
+document.addEventListener('click', e => { $('#toast').hidden = true; const b = e.target.closest('[data-act]'); if (b && !b.disabled) ACT[b.dataset.act](b.dataset.v, b); });
+S.pin && S.name && S.server ? home() : login();
+</script>
+</body>
+</html>
