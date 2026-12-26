@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="미로 회화">
-<meta name="theme-color" content="#cdeeff">
+<meta name="theme-color" content="#cfeaff">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Jua&display=swap">
 <style>
 :root{--ink:#1c2541;--soft:#4c5573;--line:#dfe3ef;--bg:#cdeeff;--card:#fff;--blue:#2446c8;--blue-bg:#e8edfd;--red:#c92038;--red-bg:#fdecee;--mark:#fff0a6;--ok:#14734a}
@@ -134,6 +134,29 @@ main>.soft{color:var(--ink)}
 .chat .me .tx b{color:#ffe37a}
 .chat .ic{background:#fff;border-radius:50%;box-shadow:0 3px 0 #1c25411a}
 .chat .ln.on .bub{outline:4px solid #ffc400;outline-offset:2px}
+/* 그림에 맞춘 색: 하늘, 카페, 야시장, 정원, 꽃, 불꽃놀이 */
+:root{--blue:#1a3fb0;--blue-bg:#e6edff;--red:#c41e30;--bg:#cfeaff}
+body[data-t=script]{--bg:#f6dcbc}
+body[data-t=zh]{--bg:#ffcdb0}
+body[data-t=points]{--bg:#cdebb8}
+body[data-t=drill]{--bg:#ffd3e1}
+body[data-t=memo]{--bg:#ffd54a}
+body[data-t=say1]{--bg:#ffa08f}
+body[data-t=say2]{--bg:#86cffa}
+body[data-t=check]{--bg:#cdebb8}
+body[data-t=end]{--bg:#2d2468}
+.pri{box-shadow:0 4px 0 #102a7a}
+.hero{background:#fff;padding:0;display:flex;flex-direction:column;box-shadow:0 4px 0 #1c25411a}
+.hero h1{padding:14px 20px 0}.hero p{padding:0 20px 18px}
+.art{display:block;width:100%;padding:0;margin:0;border-radius:0;overflow:hidden;line-height:0;min-height:0}
+.hero .art{order:-1}
+.art img{width:100%;height:auto;display:block;transition:transform .15s}
+.art:active img{transform:scale(1.03)}
+.wide-art{border-radius:24px;margin:4px 0 16px;box-shadow:0 4px 0 #1c25411a}
+.wide-art img{aspect-ratio:1.9;object-fit:cover;object-position:50% 0}
+.item{grid-template-columns:64px 1fr}
+.item .no{width:64px;height:64px;border-radius:18px;object-fit:cover;background:none}
+#busy{background:#cfeaffee}
 /* 드릴 세트와 녹음 */
 .set{border-top:12px solid var(--c)}
 .set .hd{font-family:'Jua',sans-serif;font-size:22px}
@@ -240,7 +263,9 @@ function playOne(text){ if (!synth) return playAll([]); stop(); if (text) speak(
 
 /* 화면 */
 function theme(t){ document.body.dataset.t = t; $('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim(); }
-const HERO = `<svg viewBox="0 0 340 150" aria-hidden="true"><g class="b1"><path d="M50 22h104a28 28 0 0 1 28 28v36a28 28 0 0 1-28 28H86l-28 24v-24h-8a28 28 0 0 1-28-28V50a28 28 0 0 1 28-28z" fill="#ff7f6e"/><circle cx="80" cy="60" r="6" fill="#1c2541"/><circle cx="124" cy="60" r="6" fill="#1c2541"/><path d="M84 78q18 20 36 0z" fill="#fff" stroke="#1c2541" stroke-width="4" stroke-linejoin="round"/></g><g class="b2"><path d="M218 44h72a26 26 0 0 1 26 26v28a26 26 0 0 1-26 26h-4v20l-24-20h-44a26 26 0 0 1-26-26V70a26 26 0 0 1 26-26z" fill="#2446c8"/><circle cx="236" cy="78" r="6" fill="#fff"/><circle cx="274" cy="78" r="6" fill="#fff"/><path d="M242 95q13 12 26 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></svg>`;
+// 그림을 누르면 말풍선 속 말을 읽어 줍니다.
+const ART = { welcome: ['Hello!', '책을 들고 인사하는 선생님과 미로 정원에서 지도를 든 코기'], cafe: ['One latte, please!', '카페에서 커피를 마시는 선생님과 커다란 라테 앞의 코기'], market: ['多少钱？', '야시장에서 만두를 가리키는 선생님과 요리사 모자를 쓴 코기'], directions: ['Turn left!', '왼쪽을 가리키는 선생님과 가방을 메고 달리는 코기'], cheer: ['加油！', '엄지를 든 선생님과 지도를 두른 코기'], finish: ['We did it!', '불꽃놀이 아래에서 하이파이브하는 선생님과 메달을 건 코기'] };
+const art = (n, c) => `<button type="button" class="art ${c || ''}" data-act="say" data-v="${ART[n][0]}" aria-label="${ART[n][1]}. 눌러서 듣기"><img src="img/${n}.webp" alt="" width="1080" height="720"></button>`;
 const party = () => '<div class="party" aria-hidden="true">' + Array.from({ length: 36 }, (x,i) => `<i class="c${i % 4}" style="left:${(i * 37) % 100}%;animation-delay:${(i % 9) * .12}s;${i % 3 ? '' : '--c:#2446c8'}"></i>`).join('') + '</div>';
 const seg = (act, cur, opts) => `<div class="seg">${opts.map(([v,t]) => `<button data-act="${act}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join('')}</div>`;
 const T = o => S.lang === 'zh' ? o.zh : o.en;
@@ -261,7 +286,7 @@ function installBox(){
 }
 function login(){
   theme('home');
-  app.innerHTML = `<div class="hero"><h1>미로를 위한 회화</h1><p>내가 나눈 대화가 입에 붙을 때까지.</p>${HERO}</div>
+  app.innerHTML = `<div class="hero"><h1>미로를 위한 회화</h1><p>내가 나눈 대화가 입에 붙을 때까지.</p>${art('welcome')}</div>
   <form id="login" class="card"><label for="nm">이름</label><input type="text" id="nm" value="${esc(S.name)}" placeholder="연습 기록에 남을 이름" autocomplete="name" required>
   <label for="pw">앱 비밀번호</label><input type="password" id="pw" autocomplete="current-password" required>
   <div ${S.server ? 'hidden' : ''}><label for="sv">앱스크립트 주소</label><input type="text" id="sv" value="${esc(S.server)}" placeholder="https://script.google.com/…/exec" inputmode="url" autocapitalize="off"></div><button class="pri wide">들어가기</button>
@@ -274,9 +299,9 @@ async function home(){
   const r = await busy('불러오는 중', () => api('list')); if (!r) { if (!app.innerHTML) login(); return; }
   S.items = r.items; S.conv = null; S.drill = null; store.set('pin', S.pin); store.set('name', S.name);
   theme('home');
-  app.innerHTML = `<div class="hero"><h1>${esc(S.name)}님, 안녕하세요!</h1><p>오늘은 어떤 대화를 연습할까요?</p>${HERO}</div>
+  app.innerHTML = `<div class="hero"><h1>${esc(S.name)}님, 안녕하세요!</h1><p>오늘은 어떤 대화를 연습할까요?</p>${art('welcome')}</div>
   <button class="pri wide" data-act="new">새 대화 만들기</button>` +
-  (S.items.length ? '<h2>내 대화</h2>' + S.items.map((c,i) => `<button class="card item c${i % 4}" data-act="open" data-v="${esc(c.id)}"><span class="no" aria-hidden="true">${c.lang === '중국어' ? '中' : c.lang === '영어' ? 'EN' : 'E中'}</span><span><b>${esc(c.title)}</b><span class="soft">${esc(c.date)} · ${esc(c.lang)} · ${esc(c.count)}문장</span></span></button>`).join('')
+  (S.items.length ? '<h2>내 대화</h2>' + S.items.map((c,i) => `<button class="card item c${i % 4}" data-act="open" data-v="${esc(c.id)}"><img class="no" src="img/t-${c.lang === '중국어' ? 'zh' : c.lang === '영어' ? 'en' : 'both'}.webp" alt="" width="64" height="64"><span><b>${esc(c.title)}</b><span class="soft">${esc(c.date)} · ${esc(c.lang)} · ${esc(c.count)}문장</span></span></button>`).join('')
    : `<div class="card"><p>아직 저장한 대화가 없습니다. 학습 노트를 붙여넣으면 대본, 다듬기, 복습 드릴로 나눠 줍니다.</p><button class="sec wide" data-act="sample">예시 대화로 먼저 보기</button></div>`) + '<div id="inst"></div>';
   installBox();
   scrollTo(0,0);
@@ -301,12 +326,13 @@ async function open(id, tab){
 function head(){
   const c = S.conv;
   return `<button class="ghost" data-act="home">← 내 대화</button><h1>${esc(c.title)}</h1><p class="soft">${esc(c.date)} · ${esc(c.lang)}</p>
+  ${art(S.tab === 'points' ? 'directions' : S.tab === 'drill' ? 'cheer' : S.lang === 'zh' ? 'market' : 'cafe', 'wide-art')}
   ${seg('tab', S.tab, [['script','대본'],['points','다듬기'],['drill','복습 드릴']])}
   ${c.lang === '영어+중국어' ? seg('lang', S.lang, [['en','English'],['zh','中文']]) : ''}`;
 }
 const scriptList = () => S.conv.lines.map(l => ({ speaker: l.speaker, text: plain(S.orig ? l.original : T(l)) }));
 function conv(){
-  stop(); const c = S.conv; theme(S.tab);
+  stop(); const c = S.conv; theme(S.tab === 'script' && S.lang === 'zh' ? 'zh' : S.tab);
   if (S.tab === 'script') {
     app.innerHTML = head() + `<div class="bar"><div class="row"><button class="pri grow" id="all" data-act="all">전체 듣기</button>
       <button class="sec" data-act="rate" aria-label="읽는 속도">${S.rate}배속</button></div></div>
@@ -407,11 +433,11 @@ function drill(){
   stop(); const d = S.drill, n = d.items.length, x = d.items[d.n], top = `<button class="ghost" data-act="quit">← 드릴 그만하기</button><h1>${esc(d.name)} · ${d.stage}차</h1>`;
   theme({ ready: d.stage === 1 ? 'memo' : 'say2', show: 'memo', rec: d.stage === 1 ? 'say1' : 'say2', check: 'check', end: 'end' }[d.phase]);
   if (d.phase === 'ready') {
-    app.innerHTML = top + (d.stage === 1
+    app.innerHTML = top + art(d.stage === 1 ? 'cheer' : 'directions', 'wide-art') + (d.stage === 1
       ? `<div class="card"><ol class="ol"><li>외울 문장이 <b>${S.sec}초</b> 동안 보입니다.</li><li>문장이 가려지고 <b>녹음이 저절로 켜집니다.</b></li><li>${n}문장이 끝나면 정답지와 내 녹음을 맞춰 봅니다.</li></ol></div>
         <label>문장을 보여 주는 시간</label>${seg('sec', S.sec, [[3,'3초'],[5,'5초'],[8,'8초'],[12,'12초']])}`
       : `<div class="card"><ol class="ol"><li><b>한글 해석만</b> 보입니다.</li><li>녹음이 바로 켜지니, 떠올려서 말하세요.</li><li>막혀도 넘어가고, ${n}문장이 끝나면 정답지를 봅니다.</li></ol></div>`) +
-      `${d.round > 1 ? `<p>'다시 할래요'로 표시한 ${n}문장만 한 번 더 합니다.</p>` : ''}<button class="pri wide" data-act="go">시작하기</button>
+      `${d.round > 1 ? `<p><b>괜찮아요, 한 번만 더!</b> '다시 할래요'로 표시한 ${n}문장만 한 번 더 합니다.</p>` : ''}<button class="pri wide" data-act="go">시작하기</button>
       ${d.stage === 1 ? `<details class="card"><summary><b>먼저 들어 보기</b></summary>${d.items.map(x => `<div class="ln"><div><div>${esc(x.text)}</div><div class="ko">${esc(x.ko)}</div></div><button class="ic" data-act="say" data-v="${esc(x.text)}" aria-label="듣기">${ICON.play}</button></div>`).join('')}</details>` : ''}`;
   } else if (d.phase === 'show') {
     app.innerHTML = top + `<p class="soft">${n}문장 중 ${d.n + 1}번째 · 지금 외우세요</p><div class="card face"><div class="ko">${esc(x.ko)}</div><div class="ans" style="font-size:23px">${esc(x.text)}</div>${x.pinyin ? `<div class="py">${esc(x.pinyin)}</div>` : ''}${x.check ? `<div><span class="chk">체크: ${esc(x.check)}</span></div>` : ''}</div>
@@ -429,7 +455,7 @@ function drill(){
       `<button class="pri wide" id="fin" data-act="finish" disabled>모두 표시하면 저장할 수 있어요</button>`;
   } else {
     const more = sets()[d.i + 1];
-    app.innerHTML = party() + `<div class="hero" style="background:#fff"><h1>${esc(d.name)} · ${d.stage}차 완료</h1><p>참 잘했어요!</p>${HERO}</div><div class="card"><p>모든 문장을 정답대로 말했습니다.${d.round > 1 ? ` ${d.round}번 만에 끝냈어요.` : ''}</p>
+    app.innerHTML = party() + `<div class="hero"><h1>${esc(d.name)} · ${d.stage}차 완료</h1><p>참 잘했어요!</p>${art('finish')}</div><div class="card"><p>모든 문장을 정답대로 말했습니다.${d.round > 1 ? ` ${d.round}번 만에 끝냈어요.` : ''}</p>
       ${d.stage === 1 ? `<button class="pri wide" data-act="start" data-v="${d.i}-2">2차: 해석만 보고 말하기</button>` : more ? `<button class="pri wide" data-act="start" data-v="${d.i + 1}-1">다음: ${esc(more.name)}</button>` : ''}<button class="sec wide" data-act="quit">드릴 목록으로</button></div>`;
   }
 }
