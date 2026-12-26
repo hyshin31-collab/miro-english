@@ -134,6 +134,8 @@ main>.soft{color:var(--ink)}
 .chat .me .tx b{color:#ffe37a}
 .chat .ic{background:#fff;border-radius:50%;box-shadow:0 3px 0 #1c25411a}
 .chat .ln.on .bub{outline:4px solid #ffc400;outline-offset:2px}
+.code{font:400 34px/1.3 'Jua',monospace;letter-spacing:.12em;margin:4px 0 12px}
+.tag.g{color:var(--ok);background:#d5f5e3}
 /* 그림에 맞춘 색: 하늘, 카페, 야시장, 정원, 꽃, 불꽃놀이 */
 :root{--blue:#1a3fb0;--blue-bg:#e6edff;--red:#c41e30;--bg:#cfeaff}
 body[data-t=script]{--bg:#f6dcbc}
@@ -193,7 +195,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const plain = s => String(s ?? '').replace(/\*\*/g, '');
 const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*\*/g, '');
 const store = { get(k){ try { return localStorage.getItem('rp_'+k) || ''; } catch(e){ return ''; } }, set(k,v){ try { localStorage.setItem('rp_'+k, v); } catch(e){} } };
-const S = { pin: store.get('pin'), name: store.get('name'), items: [], text: '', title: '', newLang: store.get('lang') || '영어',
+const S = { token: store.get('token'), me: null, items: [], text: '', title: '', newLang: store.get('lang') || '영어',
   conv: null, tab: 'script', lang: 'en', orig: false, showKo: true, rate: 1, upload: store.get('upload') !== 'no', drill: null, sec: +store.get('sec') || 5 };
 const ICON = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.500-4zM14 3.200v2.100a7 7 0 0 1 0 13.400v2.100a9 9 0 0 0 0-17.600z"/></svg>',
@@ -209,7 +211,7 @@ const HOME_SERVER = 'https://script.google.com/macros/s/AKfycbyIIweFYFTJ-pWZCa3t
 S.server = fromLink || store.get('server') || HOME_SERVER;
 async function api(action, data){
   let r;
-  try { r = await (await fetch(S.server, { method: 'POST', body: JSON.stringify({ pin: S.pin, action, data: data || {} }) })).json(); }
+  try { r = await (await fetch(S.server, { method: 'POST', body: JSON.stringify({ token: S.token, action, data: data || {} }) })).json(); }
   catch(e){ throw new Error("구글 시트에 연결하지 못했습니다. 인터넷 연결과, 앱스크립트 배포의 액세스 권한이 '모든 사용자'인지 확인해 주세요."); }
   if (r.error) throw new Error(r.error);
   return r.data;
@@ -220,7 +222,8 @@ async function busy(msg, fn){
   $('#busyText').textContent = msg; $('#busy').hidden = false;
   try { return await fn(); }
   catch(e){
-    if (/^PIN:/.test(e.message)) { S.pin = ''; store.set('pin',''); login(); toast('비밀번호가 맞지 않습니다.'); }
+    if (/^LOGIN:/.test(e.message)) { logout(); toast(e.message.slice(6).trim()); }
+    else if (/^PIN:/.test(e.message)) toast('비밀번호가 맞지 않습니다.');
     else toast(e.message);
   }
   finally { $('#busy').hidden = true; }
@@ -284,27 +287,74 @@ function installBox(){
     : ask ? '<button class="sec wide" data-act="install">앱으로 설치하기</button>'
     : ios ? '<div class="card"><b>앱으로 설치하기</b><div>사파리의 공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고르세요.</div></div>' : '';
 }
+/* 로그인과 가입: 초대 링크 뒤의 #join-코드 를 읽어 가입 화면을 엽니다. */
+const invited = (location.hash.match(/^#join-(\w+)$/) || [])[1] || '';
+let joining = !!invited;
 function login(){
   theme('home');
+  const old = { id: $('#nm') ? $('#nm').value : '', pw: $('#pw') ? $('#pw').value : '' };
   app.innerHTML = `<div class="hero"><h1>미로를 위한 회화</h1><p>내가 나눈 대화가 입에 붙을 때까지.</p>${art('welcome')}</div>
-  <form id="login" class="card"><label for="nm">이름</label><input type="text" id="nm" value="${esc(S.name)}" placeholder="연습 기록에 남을 이름" autocomplete="name" required>
-  <label for="pw">앱 비밀번호</label><input type="password" id="pw" autocomplete="current-password" required>
-  <div ${S.server ? 'hidden' : ''}><label for="sv">앱스크립트 주소</label><input type="text" id="sv" value="${esc(S.server)}" placeholder="https://script.google.com/…/exec" inputmode="url" autocapitalize="off"></div><button class="pri wide">들어가기</button>
-  ${S.server ? '<button type="button" class="ghost wide" data-act="server">앱스크립트 주소 바꾸기</button>' : ''}</form><div id="inst"></div>`;
+  ${seg('join', joining, [[false,'로그인'],[true,'처음이에요']])}
+  <form id="login" class="card"><label for="nm">아이디</label><input type="text" id="nm" value="${esc(old.id)}" placeholder="${joining ? '한글, 영문, 숫자 2~20자' : ''}" autocomplete="username" autocapitalize="off" required>
+  ${joining ? '<label for="rn">이름</label><input type="text" id="rn" placeholder="선생님이 알아볼 수 있는 이름" autocomplete="name" required>' : ''}
+  <label for="pw">비밀번호</label><input type="password" id="pw" value="${esc(old.pw)}" placeholder="${joining ? '6자 이상' : ''}" autocomplete="${joining ? 'new' : 'current'}-password" required>
+  ${joining ? `<label for="cd">가입 코드</label><input type="text" id="cd" value="${esc(invited)}" placeholder="선생님께 받은 코드" autocapitalize="characters" autocomplete="off" required>
+    <p class="soft">내 녹음과 연습 기록은 나와 선생님(관리자)만 볼 수 있습니다. 녹음은 선생님의 구글 드라이브에 저장되며, 드릴 화면에서 저장을 끌 수 있습니다.</p>` : ''}
+  <div ${S.server ? 'hidden' : ''}><label for="sv">앱스크립트 주소</label><input type="text" id="sv" value="${esc(S.server)}" placeholder="https://script.google.com/…/exec" inputmode="url" autocapitalize="off"></div>
+  <button class="pri wide">${joining ? '가입하고 시작하기' : '들어가기'}</button>
+  ${joining ? '' : '<p class="soft" style="margin:0">비밀번호를 잊었다면 선생님께 새 비밀번호를 받으세요.</p><button type="button" class="ghost wide" style="margin:0" data-act="server">앱스크립트 주소 바꾸기</button>'}</form><div id="inst"></div>`;
   installBox();
-  $('#login').onsubmit = e => { e.preventDefault(); const u = server($('#sv').value); if (!u) return toast('앱스크립트 주소는 /exec로 끝나는 웹 앱 주소여야 합니다.'); S.server = u; store.set('server', u); S.name = $('#nm').value.trim(); S.pin = $('#pw').value.trim(); home(); };
+  $('#login').onsubmit = async e => {
+    e.preventDefault(); const u = server($('#sv').value); if (!u) return toast('앱스크립트 주소는 /exec로 끝나는 웹 앱 주소여야 합니다.'); S.server = u; store.set('server', u);
+    const d = { id: $('#nm').value, pw: $('#pw').value }; if (joining) { d.name = $('#rn').value; d.code = $('#cd').value; }
+    const r = await busy(joining ? '가입하는 중' : '들어가는 중', () => api(joining ? 'signup' : 'login', d)); if (r) enter(r);
+  };
 }
+function enter(r){ S.token = r.token; S.me = r.me; store.set('token', r.token); store.set('pin', ''); joining = false; if (location.hash) history.replaceState(null, '', location.pathname); home(); }
+function logout(){ stop(); dropRec(); S.token = ''; S.me = S.conv = S.drill = null; S.items = []; store.set('token', ''); store.set('pin', ''); app.innerHTML = ''; login(); }
 async function home(){
   stop(); dropRec();
   const r = await busy('불러오는 중', () => api('list')); if (!r) { if (!app.innerHTML) login(); return; }
-  S.items = r.items; S.conv = null; S.drill = null; store.set('pin', S.pin); store.set('name', S.name);
-  theme('home');
-  app.innerHTML = `<div class="hero"><h1>${esc(S.name)}님, 안녕하세요!</h1><p>오늘은 어떤 대화를 연습할까요?</p>${art('welcome')}</div>
-  <button class="pri wide" data-act="new">새 대화 만들기</button>` +
-  (S.items.length ? '<h2>내 대화</h2>' + S.items.map((c,i) => `<button class="card item c${i % 4}" data-act="open" data-v="${esc(c.id)}"><img class="no" src="img/t-${c.lang === '중국어' ? 'zh' : c.lang === '영어' ? 'en' : 'both'}.webp" alt="" width="64" height="64"><span><b>${esc(c.title)}</b><span class="soft">${esc(c.date)} · ${esc(c.lang)} · ${esc(c.count)}문장</span></span></button>`).join('')
-   : `<div class="card"><p>아직 저장한 대화가 없습니다. 학습 노트를 붙여넣으면 대본, 다듬기, 복습 드릴로 나눠 줍니다.</p><button class="sec wide" data-act="sample">예시 대화로 먼저 보기</button></div>`) + '<div id="inst"></div>';
+  S.items = r.items; S.me = r.me; S.conv = null; S.drill = null;
+  theme('home'); const mine = S.items.filter(c => c.mine), given = S.items.filter(c => !c.mine);
+  app.innerHTML = `<div class="hero"><h1>${esc(S.me.name)}님, 안녕하세요!</h1><p>오늘은 어떤 대화를 연습할까요?</p>${art('welcome')}</div>
+  <button class="pri wide" data-act="new">새 대화 만들기</button>
+  <div class="row" style="margin-bottom:8px"><button class="sec grow" data-act="history">내 연습 기록</button>${S.me.admin ? '<button class="sec grow" data-act="members">회원 관리</button>' : ''}</div>` +
+  (mine.length ? '<h2>내 대화</h2>' + mine.map(convCard).join('') : '') + (given.length ? '<h2>선생님이 나눠 준 대화</h2>' + given.map(convCard).join('') : '') +
+  (S.items.length ? '' : `<div class="card"><p>아직 저장한 대화가 없습니다. 학습 노트를 붙여넣으면 대본, 다듬기, 복습 드릴로 나눠 줍니다.</p><button class="sec wide" data-act="sample">예시 대화로 먼저 보기</button></div>`) +
+  `<div class="row" style="justify-content:center">${S.me.admin ? '' : '<button class="ghost" data-act="pwform">비밀번호 바꾸기</button>'}<button class="ghost" data-act="logout">로그아웃</button></div><div id="inst"></div>`;
   installBox();
   scrollTo(0,0);
+}
+const convCard = (c,i) => `<button class="card item c${i % 4}" data-act="open" data-v="${esc(c.id)}"><img class="no" src="img/t-${c.lang === '중국어' ? 'zh' : c.lang === '영어' ? 'en' : 'both'}.webp" alt="" width="64" height="64"><span><b>${esc(c.title)}</b><span class="soft">${esc(c.date)} · ${esc(c.lang)} · ${esc(c.count)}문장${c.mine && c.shared ? ' · 나눠 줌' : ''}</span></span></button>`;
+
+/* 연습 기록: 본인 것, 또는 관리자가 보는 회원 것 */
+async function records(m){
+  const r = await busy('기록을 불러오는 중', () => api('history', m ? { id: m.id } : {})); if (!r) return;
+  theme('script'); let day = '';
+  app.innerHTML = `<button class="ghost" data-act="${m ? 'members' : 'home'}">← ${m ? '회원 관리' : '내 대화'}</button><h1>${m ? esc(m.name) + '님의 연습' : '내 연습 기록'}</h1><p class="soft">지금까지 ${r.total}문장을 말했습니다.${r.total > r.items.length ? ` 최근 ${r.items.length}개를 보여 줍니다.` : ''}</p>` +
+  (r.items.map(x => { const d = x.at.slice(0,10), h = d !== day ? `<h2>${esc(day = d)}</h2>` : ''; return h + `<div class="card"><div class="row"><span class="tag ${x.result === '다시' ? '' : 'g'}">${esc(x.result)}</span><span class="soft">${esc(x.stage)} · ${esc(x.title)} · ${esc(x.at.slice(11,16))}</span></div>
+    <div class="ko" style="margin-top:6px">${esc(x.ko)}</div><div class="ans">${esc(x.answer)}</div>${x.audio ? `<button class="sec" style="width:100%;margin-top:10px" data-act="listen" data-v="${esc(x.audio)}">녹음 듣기</button>` : ''}</div>`; }).join('') || '<div class="card">아직 연습 기록이 없습니다.</div>');
+  scrollTo(0,0);
+}
+/* 회원 관리 (관리자) */
+async function members(){
+  const r = await busy('회원을 불러오는 중', () => api('members')); if (!r) return;
+  S.members = r.items; S.code = r.code; showMembers(); scrollTo(0,0);
+}
+const inviteLink = () => location.origin + location.pathname + '#join-' + S.code;
+function showMembers(){
+  theme('points');
+  app.innerHTML = `<button class="ghost" data-act="home">← 내 대화</button><h1>회원 관리</h1>
+  <div class="card"><div class="soft">가입 코드</div><div class="code">${esc(S.code)}</div><button class="pri wide" data-act="invite">초대 글 복사하기</button><textarea id="inv" aria-label="초대 글" hidden readonly></textarea>
+  <button class="ghost wide" style="margin:0" data-act="newcode">코드 새로 만들기</button></div>
+  <h2>회원 ${S.members.length}명</h2>` + (S.members.map((m,i) => `<div class="card set c${i % 4}"><div class="row"><span class="hd grow">${esc(m.name)}</span>${m.paused ? '<span class="tag">사용 중지</span>' : ''}</div><div class="soft">아이디 ${esc(m.id)} · 최근 7일 ${m.week}문장 · ${m.last ? '마지막 연습 ' + esc(m.last) : '아직 연습 전'}</div>
+    <button class="sec wide" style="margin:12px 0 4px" data-act="mrec" data-v="${i}">연습 기록과 녹음</button><div class="row"><button class="ghost grow" data-act="mreset" data-v="${i}">비밀번호 새로 만들기</button><button class="ghost grow" data-act="mpause" data-v="${i}">${m.paused ? '다시 허용' : '사용 중지'}</button></div><div id="mp${i}"></div></div>`).join('') || '<div class="card">아직 회원이 없습니다. 초대 글을 복사해 보내 보세요.</div>');
+}
+function pwForm(){
+  theme('home');
+  app.innerHTML = `<button class="ghost" data-act="home">← 내 대화</button><h1>비밀번호 바꾸기</h1><form id="pf" class="card"><label for="p0">지금 비밀번호</label><input type="password" id="p0" autocomplete="current-password" required><label for="p1">새 비밀번호</label><input type="password" id="p1" placeholder="6자 이상" autocomplete="new-password" required><button class="pri wide">바꾸기</button></form>`;
+  $('#pf').onsubmit = async e => { e.preventDefault(); const r = await busy('바꾸는 중', () => api('password', { old: $('#p0').value, pw: $('#p1').value })); if (r) { enter(r); toast('비밀번호를 바꿨습니다.'); } };
 }
 function make(){
   theme('home');
@@ -321,7 +371,7 @@ function make(){
 }
 async function open(id, tab){
   const c = await busy('대화를 여는 중', () => api('get', { id })); if (!c) return;
-  S.conv = c; S.lang = c.lang === '중국어' ? 'zh' : 'en'; S.tab = tab || 'script'; S.orig = false; S.drill = null; conv(); scrollTo(0,0);
+  S.conv = c; if (!c.mine) { const k = store.get('star_' + S.me.id + c.id).split(','); c.lines.forEach(l => l.star = k.includes(l.no)); } S.lang = c.lang === '중국어' ? 'zh' : 'en'; S.tab = tab || 'script'; S.orig = false; S.drill = null; conv(); scrollTo(0,0);
 }
 function head(){
   const c = S.conv;
@@ -340,7 +390,7 @@ function conv(){
       <div class="chat">${c.lines.map((l,i) => `<div class="ln ${l.speaker === '나' ? 'me' : ''}"><div class="bub"><div class="who">${esc(l.speaker)}</div>
         <div class="tx">${S.orig ? esc(l.original) : fmt(T(l))}</div>${S.orig ? '' : Py(l)}${S.showKo ? `<div class="ko">${fmt(l.ko)}</div>` : ''}</div>
         <button class="ic" data-act="line" data-v="${i}" aria-label="이 문장 듣기">${ICON.play}</button></div>`).join('')}</div>
-      <button class="ghost wide" data-act="remove">이 대화 지우기</button>`;
+      ${S.me.admin ? `<button class="sec wide" style="margin-top:14px" data-act="share">${c.shared ? '나눠 주기 그만하기' : '모든 회원에게 나눠 주기'}</button>` : ''}${c.mine || S.me.admin ? '<button class="ghost wide" data-act="remove">이 대화 지우기</button>' : ''}`;
   } else if (S.tab === 'points') {
     const mine = x => !x.lang || x.lang === S.lang, pt = c.points.filter(mine), tips = c.tips.filter(mine);
     app.innerHTML = head() + `<h2>다듬어 볼 표현 ${pt.length}개</h2>` + (pt.map(p => { const err = p.type === '오류 수정'; return `<div class="card"><div class="row"><span class="tag ${err ? '' : 'b'}">${esc(p.type)}</span><span class="soft">${esc(p.cat)}</span></div>
@@ -484,7 +534,7 @@ function compare(answer, said){
 }
 
 async function saveLog(d, items, clips, marks){
-  const base = { id: S.conv.id, name: S.name, stage: d.stage, lang: S.lang === 'zh' ? '중국어' : '영어' }, title = S.conv.title; let bad = 0;
+  const base = { id: S.conv.id, stage: d.stage, lang: S.lang === 'zh' ? '중국어' : '영어' }, title = S.conv.title; let bad = 0;
   for (let i = 0; i < items.length; i++) {
     const row = { ...base, label: `${title} ${d.name}-${i + 1}`, items: [{ ko: items[i].ko, answer: items[i].text, result: marks[i] === 'good' ? '성공' : '다시' }] };
     try {
@@ -497,7 +547,25 @@ async function saveLog(d, items, clips, marks){
 const b64 = f => new Promise((a,b) => { const r = new FileReader(); r.onload = () => a(r.result.split(',')[1]); r.onerror = b; r.readAsDataURL(f); });
 
 /* 버튼 */
+function sure(b, t){ if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = t; b.style.color = 'var(--red)'; return false; }
 const ACT = {
+  join(v){ joining = v === 'true'; login(); }, logout, history(){ records(); }, members, pwform: pwForm, mrec(v){ records(S.members[v]); },
+  async listen(v, b){
+    stop(); const r = await busy('녹음을 가져오는 중', () => api('audio', { file: v })); if (!r) return;
+    const a = document.createElement('audio'); a.controls = true; a.src = `data:${r.mime};base64,${r.data}`; b.replaceWith(a); a.play().catch(() => {});
+  },
+  async share(){ const c = S.conv, on = !c.shared; if (await busy('바꾸는 중', () => api('share', { id: c.id, on }))) { c.shared = on; conv(); toast(on ? '모든 회원의 첫 화면에 이 대화가 나타납니다.' : '이제 회원에게 보이지 않습니다.'); } },
+  async invite(){
+    const t = `미로를 위한 회화에 초대합니다.\n\n1. 크롬이나 사파리로 열기\n${inviteLink()}\n2. '처음이에요'에서 가입하기\n가입 코드: ${S.code}`;
+    try { await navigator.clipboard.writeText(t); toast('초대 글을 복사했습니다. 카카오톡이나 문자에 붙여넣으세요.'); }
+    catch(e){ const x = $('#inv'); x.hidden = false; x.value = t; x.select(); toast('아래 칸의 글을 길게 눌러 복사해 주세요.'); }
+  },
+  async newcode(v, b){ if (!sure(b, '한 번 더 누르면 예전 코드는 못 씁니다')) return; const r = await busy('코드를 만드는 중', () => api('invite')); if (r) { S.code = r.code; showMembers(); } },
+  async mreset(v, b){
+    if (!sure(b, '한 번 더 누르면 바뀝니다')) return; const m = S.members[v], r = await busy('비밀번호를 만드는 중', () => api('reset', { id: m.id })); if (!r) return;
+    b.textContent = '비밀번호 새로 만들기'; delete b.dataset.sure; $('#mp' + v).innerHTML = `<div class="cmp">${esc(m.name)}님의 새 비밀번호<div class="code">${esc(r.pw)}</div><div class="soft">지금만 보이니 적어서 전해 주세요.</div></div>`;
+  },
+  async mpause(v, b){ const m = S.members[v], on = !m.paused; if (on && !sure(b, '한 번 더 누르면 중지됩니다')) return; if (await busy('바꾸는 중', () => api('pause', { id: m.id, on }))) { m.paused = on; showMembers(); } },
   async install(){ const a = ask; if (!a) return; ask = null; a.prompt(); await a.userChoice; installBox(); },
   server(v, b){ b.hidden = true; $('#sv').parentNode.hidden = false; $('#sv').focus(); },
   home, new(){ S.text = S.title = ''; make(); }, open: v => open(v),
@@ -518,10 +586,11 @@ const ACT = {
   all(){ playAll(scriptList()); }, line(v){ playOne(scriptList()[v].text); }, say(v){ playOne(v); },
   async star(v){
     const l = S.conv.lines[v]; l.star = !l.star; const y = scrollY; conv(); scrollTo(0, y);
+    if (!S.conv.mine) return store.set('star_' + S.me.id + S.conv.id, S.conv.lines.filter(l => l.star).map(l => l.no).join(','));
     try { await api('star', { id: S.conv.id, no: l.no, on: l.star }); } catch(e){ l.star = !l.star; if (S.conv && S.tab === 'drill' && !S.drill) conv(); toast('저장하지 못했습니다. 다시 눌러 주세요.'); }
   },
   async remove(v, b){
-    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '한 번 더 누르면 지워집니다'; b.style.color = 'var(--red)'; return; }
+    if (!sure(b, '한 번 더 누르면 지워집니다')) return;
     if (await busy('지우는 중', () => api('remove', { id: S.conv.id }))) home();
   },
   start(v){ const [i, st] = v.split('-'); start(+i, +st); }, quit(){ dropRec(); S.drill = null; S.tab = 'drill'; conv(); scrollTo(0,0); },
@@ -540,7 +609,12 @@ const ACT = {
 };
 function dropRecOnly(){ const c = clip; clip = null; dropRec(); clip = c; }
 document.addEventListener('click', e => { $('#toast').hidden = true; const b = e.target.closest('[data-act]'); if (b && !b.disabled) ACT[b.dataset.act](b.dataset.v, b); });
-S.pin && S.name && S.server ? home() : login();
+(async () => {
+  if (S.token) return home();
+  const pin = store.get('pin'); // 회원 기능 전에 쓰던 분은 관리자로 이어서 들어갑니다.
+  if (pin && !invited) { const r = await busy('들어가는 중', () => api('login', { id: '관리자', pw: pin, name: store.get('name') })); if (r) return enter(r); }
+  login();
+})();
 </script>
 </body>
 </html>
