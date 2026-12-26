@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>미로를 위한 회화</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="미로 회화">
+<meta name="theme-color" content="#f2f4f9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
 :root{--ink:#1c2541;--soft:#5b6580;--line:#dbe0ec;--bg:#f2f4f9;--card:#fff;--blue:#2446c8;--blue-bg:#e8edfd;--red:#c92038;--red-bg:#fdecee;--mark:#fff0a6;--ok:#14734a}
@@ -104,7 +109,9 @@ const ICON = {
 function server(u){ const m = String(u).trim().match(/^https:\/\/script\.google\.com\/(?:a\/(?:macros\/)?[^/]+\/)?(?:macros\/)?s\/([\w-]+)\/exec/); return m ? `https://script.google.com/macros/s/${m[1]}/exec` : ''; }
 const fromLink = server(decodeURIComponent(location.hash.slice(1)));
 if (fromLink) store.set('server', fromLink);
-S.server = fromLink || store.get('server');
+// 설치한 앱은 링크 뒤의 #주소를 모르므로 기본 주소를 넣어 둡니다. 시트를 새로 만들면 여기만 바꾸세요.
+const HOME_SERVER = 'https://script.google.com/macros/s/AKfycbyIIweFYFTJ-pWZCa3tapPh2B1otF2l2PL7E69KFUZb2KwaJeK7DVKNDltfqxHQxZEs/exec';
+S.server = fromLink || store.get('server') || HOME_SERVER;
 async function api(action, data){
   let r;
   try { r = await (await fetch(S.server, { method: 'POST', body: JSON.stringify({ pin: S.pin, action, data: data || {} }) })).json(); }
@@ -164,12 +171,26 @@ const seg = (act, cur, opts) => `<div class="seg">${opts.map(([v,t]) => `<button
 const T = o => S.lang === 'zh' ? o.zh : o.en;
 const Py = o => S.lang === 'zh' && o.pinyin ? `<div class="py">${esc(o.pinyin)}</div>` : '';
 
+/* 앱으로 설치 */
+let ask = null;
+const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; installBox(); });
+addEventListener('appinstalled', () => { ask = null; installBox(); toast('설치했습니다. 홈 화면의 미로 회화 아이콘으로 여세요.'); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+function installBox(){
+  const b = $('#inst'); if (!b) return;
+  b.innerHTML = installed() ? '' : /KAKAOTALK|NAVER|Instagram|FBAN|FBAV/i.test(ua) ? `<div class="card"><b>앱으로 설치하기</b><div>지금 창에서는 설치와 녹음이 안 될 수 있습니다. 메뉴에서 '다른 브라우저로 열기'를 눌러 ${ios ? '사파리' : '크롬'}로 열어 주세요.</div></div>`
+    : ask ? '<button class="sec wide" data-act="install">앱으로 설치하기</button>'
+    : ios ? '<div class="card"><b>앱으로 설치하기</b><div>사파리의 공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고르세요.</div></div>' : '';
+}
 function login(){
   app.innerHTML = `<h1>미로를 위한 회화</h1><p class="soft">내가 나눈 대화를 고쳐서, 입에 붙을 때까지.</p>
   <form id="login" class="card"><label for="nm">이름</label><input type="text" id="nm" value="${esc(S.name)}" placeholder="연습 기록에 남을 이름" autocomplete="name" required>
   <label for="pw">앱 비밀번호</label><input type="password" id="pw" autocomplete="current-password" required>
   <div ${S.server ? 'hidden' : ''}><label for="sv">앱스크립트 주소</label><input type="text" id="sv" value="${esc(S.server)}" placeholder="https://script.google.com/…/exec" inputmode="url" autocapitalize="off"></div><button class="pri wide">들어가기</button>
-  ${S.server ? '<button type="button" class="ghost wide" data-act="server">앱스크립트 주소 바꾸기</button>' : ''}</form>`;
+  ${S.server ? '<button type="button" class="ghost wide" data-act="server">앱스크립트 주소 바꾸기</button>' : ''}</form><div id="inst"></div>`;
+  installBox();
   $('#login').onsubmit = e => { e.preventDefault(); const u = server($('#sv').value); if (!u) return toast('앱스크립트 주소는 /exec로 끝나는 웹 앱 주소여야 합니다.'); S.server = u; store.set('server', u); S.name = $('#nm').value.trim(); S.pin = $('#pw').value.trim(); home(); };
 }
 async function home(){
@@ -179,7 +200,8 @@ async function home(){
   app.innerHTML = `<h1>내 대화</h1><p class="soft">${esc(S.name)}님, 오늘은 어떤 대화를 연습할까요?</p>
   <button class="pri wide" data-act="new">새 대화 만들기</button>` +
   (S.items.length ? S.items.map(c => `<button class="card item" data-act="open" data-v="${esc(c.id)}"><b>${esc(c.title)}</b><span class="soft">${esc(c.date)} · ${esc(c.lang)} · ${esc(c.count)}문장</span></button>`).join('')
-   : `<div class="card"><p>아직 저장한 대화가 없습니다. 학습 노트를 붙여넣으면 대본, 다듬기, 복습 드릴로 나눠 줍니다.</p><button class="sec wide" data-act="sample">예시 대화로 먼저 보기</button></div>`);
+   : `<div class="card"><p>아직 저장한 대화가 없습니다. 학습 노트를 붙여넣으면 대본, 다듬기, 복습 드릴로 나눠 줍니다.</p><button class="sec wide" data-act="sample">예시 대화로 먼저 보기</button></div>`) + '<div id="inst"></div>';
+  installBox();
   scrollTo(0,0);
 }
 function make(){
@@ -371,6 +393,7 @@ const b64 = f => new Promise((a,b) => { const r = new FileReader(); r.onload = (
 
 /* 버튼 */
 const ACT = {
+  async install(){ const a = ask; if (!a) return; ask = null; a.prompt(); await a.userChoice; installBox(); },
   server(v, b){ b.hidden = true; $('#sv').parentNode.hidden = false; $('#sv').focus(); },
   home, new(){ S.text = S.title = ''; make(); }, open: v => open(v),
   async sample(){ const r = await busy('예시를 넣는 중', () => api('sample')); if (r) open(r.id); },
