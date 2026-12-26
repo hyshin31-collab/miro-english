@@ -9,10 +9,10 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="미로 회화">
-<meta name="theme-color" content="#f2f4f9">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<meta name="theme-color" content="#cdeeff">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Jua&display=swap">
 <style>
-:root{--ink:#1c2541;--soft:#5b6580;--line:#dbe0ec;--bg:#f2f4f9;--card:#fff;--blue:#2446c8;--blue-bg:#e8edfd;--red:#c92038;--red-bg:#fdecee;--mark:#fff0a6;--ok:#14734a}
+:root{--ink:#1c2541;--soft:#4c5573;--line:#dfe3ef;--bg:#cdeeff;--card:#fff;--blue:#2446c8;--blue-bg:#e8edfd;--red:#c92038;--red-bg:#fdecee;--mark:#fff0a6;--ok:#14734a}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{color-scheme:light}
@@ -85,6 +85,78 @@ summary{cursor:pointer;min-height:28px}
 .spin{width:42px;height:42px;border:4px solid #cfd7f0;border-top-color:var(--blue);border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:4s}}
+/* 화사한 색: 화면마다 바탕색이 바뀝니다 */
+body{transition:background .35s;min-height:100vh}
+body[data-t=script]{--bg:#c9f2dc}
+body[data-t=points]{--bg:#ffd9e2}
+body[data-t=drill]{--bg:#e2d9ff}
+body[data-t=memo]{--bg:#ffd84d}
+body[data-t=say1]{--bg:#ffa395}
+body[data-t=say2]{--bg:#7fdccf}
+body[data-t=check]{--bg:#c9f2dc}
+body[data-t=end]{--bg:#ffd84d}
+h1,h2,.cnt,.pri,.sec,.seg button,.hero b,.no{font-family:'Jua','IBM Plex Sans KR',sans-serif;font-weight:400!important}
+h1{font-size:30px}h2{font-size:22px}
+.card{border:0;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 3px 0 #1c25411a}
+.pri,.sec{border-radius:18px;font-size:19px;transition:transform .08s,box-shadow .08s}
+.pri{box-shadow:0 4px 0 #16308f}
+.sec{background:#fff;box-shadow:0 4px 0 #1c254126}
+.card .sec{background:var(--blue-bg)}
+.pri:active,.sec:active{transform:translateY(4px);box-shadow:none}
+.pri:disabled{box-shadow:none;background:#6b7492;opacity:1}
+.ghost{color:var(--ink);font-weight:500}
+main>.ghost:first-child{padding-left:0}
+.wide{margin-bottom:14px}
+input[type=text],input[type=password],textarea{border:2px solid #aab4d4;border-radius:14px}
+.seg{background:#ffffff8c;border-radius:18px;padding:4px}
+.card .seg{background:#e8ecf7}
+.seg button{border-radius:14px;font-size:17px;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+.card .ko,.card .py,.card .soft{color:var(--soft)}
+.hero{background:#ffd84d;border-radius:28px;padding:20px 20px 0;margin:0 0 18px;overflow:hidden}
+.hero h1{font-size:34px;margin:0 0 4px}
+.hero p{margin:0}
+.hero svg{display:block;width:100%;max-width:340px;margin:4px auto 0}
+.hero .b1{animation:bob 3s ease-in-out infinite}
+.hero .b2{animation:bob 3s ease-in-out -1.500s infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.item{display:grid;grid-template-columns:52px 1fr;gap:0 14px;align-items:center;color:var(--ink)}
+.item .no{width:52px;height:52px;border-radius:16px 16px 16px 4px;background:var(--c);display:grid;place-items:center;font-size:21px;color:var(--ink)}
+.c0{--c:#ffd84d}.c1{--c:#ff9d8f}.c2{--c:#83dfd2}.c3{--c:#b9a5ff}
+main>.soft{color:var(--ink)}
+/* 채팅 말풍선 */
+.chat .ln{border:0;padding:6px 0;margin:0;background:none;grid-template-columns:minmax(0,max-content) 44px;align-items:center}
+.chat .bub{background:#fff;border-radius:6px 22px 22px 22px;padding:12px 16px;box-shadow:0 3px 0 #1c25411a}
+.chat .me{grid-template-columns:44px minmax(0,max-content);justify-content:end}
+.chat .me .bub{order:2;background:var(--blue);border-radius:22px 6px 22px 22px;color:#fff}
+.chat .me .who,.chat .me .py,.chat .me .ko{color:#dbe3ff}
+.chat .me .ko b{color:#fff}
+.chat .me .tx b{color:#ffe37a}
+.chat .ic{background:#fff;border-radius:50%;box-shadow:0 3px 0 #1c25411a}
+.chat .ln.on .bub{outline:4px solid #ffc400;outline-offset:2px}
+/* 드릴 세트와 녹음 */
+.set{border-top:12px solid var(--c)}
+.set .hd{font-family:'Jua',sans-serif;font-size:22px}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.how div{border-radius:20px;padding:14px;font-size:15px;background:#ffd84d}
+.how div+div{background:#7fdccf}
+.how b{display:block;font:400 22px/1.3 'Jua',sans-serif}
+.face{border-radius:28px;padding:32px 20px;min-height:200px}
+.cnt{width:112px;height:112px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;margin:18px auto 10px;font-size:60px}
+.rec{width:104px;height:104px;border:6px solid #fff;margin-top:24px}
+.rec::after{inset:30px}
+.rec.on{animation:pulse 1.400s ease-out infinite;box-shadow:none}
+.rec.on::after{border-radius:8px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #fffc}100%{box-shadow:0 0 0 26px #fff0}}
+.mk{border:2px solid #aab4d4;border-radius:14px;min-height:48px}
+.mk[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.mk[data-v$=again][aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.chk{border-radius:10px;padding:3px 10px}
+.party{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.party i{position:absolute;top:-24px;width:12px;height:20px;border-radius:4px;background:var(--c);animation:fall 2.600s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(620deg)}}
+#busy{background:#cdeeffee}#toast{border-radius:18px}
+@media (prefers-reduced-motion:reduce){.hero .b1,.hero .b2,.rec.on{animation:none}.rec.on{box-shadow:0 0 0 10px #fff9}.party{display:none}body{transition:none}}
 </style>
 </head>
 <body>
@@ -167,6 +239,9 @@ async function playAll(list){
 function playOne(text){ if (!synth) return playAll([]); stop(); if (text) speak(text); }
 
 /* 화면 */
+function theme(t){ document.body.dataset.t = t; $('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim(); }
+const HERO = `<svg viewBox="0 0 340 150" aria-hidden="true"><g class="b1"><path d="M50 22h104a28 28 0 0 1 28 28v36a28 28 0 0 1-28 28H86l-28 24v-24h-8a28 28 0 0 1-28-28V50a28 28 0 0 1 28-28z" fill="#ff7f6e"/><circle cx="80" cy="60" r="6" fill="#1c2541"/><circle cx="124" cy="60" r="6" fill="#1c2541"/><path d="M84 78q18 20 36 0z" fill="#fff" stroke="#1c2541" stroke-width="4" stroke-linejoin="round"/></g><g class="b2"><path d="M218 44h72a26 26 0 0 1 26 26v28a26 26 0 0 1-26 26h-4v20l-24-20h-44a26 26 0 0 1-26-26V70a26 26 0 0 1 26-26z" fill="#2446c8"/><circle cx="236" cy="78" r="6" fill="#fff"/><circle cx="274" cy="78" r="6" fill="#fff"/><path d="M242 95q13 12 26 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></svg>`;
+const party = () => '<div class="party" aria-hidden="true">' + Array.from({ length: 36 }, (x,i) => `<i class="c${i % 4}" style="left:${(i * 37) % 100}%;animation-delay:${(i % 9) * .12}s;${i % 3 ? '' : '--c:#2446c8'}"></i>`).join('') + '</div>';
 const seg = (act, cur, opts) => `<div class="seg">${opts.map(([v,t]) => `<button data-act="${act}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join('')}</div>`;
 const T = o => S.lang === 'zh' ? o.zh : o.en;
 const Py = o => S.lang === 'zh' && o.pinyin ? `<div class="py">${esc(o.pinyin)}</div>` : '';
@@ -185,7 +260,8 @@ function installBox(){
     : ios ? '<div class="card"><b>앱으로 설치하기</b><div>사파리의 공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고르세요.</div></div>' : '';
 }
 function login(){
-  app.innerHTML = `<h1>미로를 위한 회화</h1><p class="soft">내가 나눈 대화를 고쳐서, 입에 붙을 때까지.</p>
+  theme('home');
+  app.innerHTML = `<div class="hero"><h1>미로를 위한 회화</h1><p>내가 나눈 대화가 입에 붙을 때까지.</p>${HERO}</div>
   <form id="login" class="card"><label for="nm">이름</label><input type="text" id="nm" value="${esc(S.name)}" placeholder="연습 기록에 남을 이름" autocomplete="name" required>
   <label for="pw">앱 비밀번호</label><input type="password" id="pw" autocomplete="current-password" required>
   <div ${S.server ? 'hidden' : ''}><label for="sv">앱스크립트 주소</label><input type="text" id="sv" value="${esc(S.server)}" placeholder="https://script.google.com/…/exec" inputmode="url" autocapitalize="off"></div><button class="pri wide">들어가기</button>
@@ -197,14 +273,16 @@ async function home(){
   stop(); dropRec();
   const r = await busy('불러오는 중', () => api('list')); if (!r) { if (!app.innerHTML) login(); return; }
   S.items = r.items; S.conv = null; S.drill = null; store.set('pin', S.pin); store.set('name', S.name);
-  app.innerHTML = `<h1>내 대화</h1><p class="soft">${esc(S.name)}님, 오늘은 어떤 대화를 연습할까요?</p>
+  theme('home');
+  app.innerHTML = `<div class="hero"><h1>${esc(S.name)}님, 안녕하세요!</h1><p>오늘은 어떤 대화를 연습할까요?</p>${HERO}</div>
   <button class="pri wide" data-act="new">새 대화 만들기</button>` +
-  (S.items.length ? S.items.map(c => `<button class="card item" data-act="open" data-v="${esc(c.id)}"><b>${esc(c.title)}</b><span class="soft">${esc(c.date)} · ${esc(c.lang)} · ${esc(c.count)}문장</span></button>`).join('')
+  (S.items.length ? '<h2>내 대화</h2>' + S.items.map((c,i) => `<button class="card item c${i % 4}" data-act="open" data-v="${esc(c.id)}"><span class="no" aria-hidden="true">${c.lang === '중국어' ? '中' : c.lang === '영어' ? 'EN' : 'E中'}</span><span><b>${esc(c.title)}</b><span class="soft">${esc(c.date)} · ${esc(c.lang)} · ${esc(c.count)}문장</span></span></button>`).join('')
    : `<div class="card"><p>아직 저장한 대화가 없습니다. 학습 노트를 붙여넣으면 대본, 다듬기, 복습 드릴로 나눠 줍니다.</p><button class="sec wide" data-act="sample">예시 대화로 먼저 보기</button></div>`) + '<div id="inst"></div>';
   installBox();
   scrollTo(0,0);
 }
 function make(){
+  theme('home');
   app.innerHTML = `<button class="ghost" data-act="home">← 내 대화</button><h1>새 대화 만들기</h1>
   <label for="ttl">제목 (비워도 됩니다)</label><input type="text" id="ttl" value="${esc(S.title)}" placeholder="예: 서비스센터와 이직">
   <label for="txt">학습 노트 붙여넣기</label><textarea id="txt" style="min-height:220px" placeholder="릴리: Hey, what's new? 헤이, 요즘 뭐 새로운 거 있어?&#10;나: I went to a department store. 백화점에 갔어.&#10;&#10;Drill1&#10;백화점 갔다가 햄버거 먹으러 갔어.&#10;힌트: I went to a department store, and then grabbed a burger.&#10;체크 포인트: a 관사 + grabbed a burger">${esc(S.text)}</textarea>
@@ -228,12 +306,12 @@ function head(){
 }
 const scriptList = () => S.conv.lines.map(l => ({ speaker: l.speaker, text: plain(S.orig ? l.original : T(l)) }));
 function conv(){
-  stop(); const c = S.conv;
+  stop(); const c = S.conv; theme(S.tab);
   if (S.tab === 'script') {
     app.innerHTML = head() + `<div class="bar"><div class="row"><button class="pri grow" id="all" data-act="all">전체 듣기</button>
       <button class="sec" data-act="rate" aria-label="읽는 속도">${S.rate}배속</button></div></div>
       <div class="row"><button class="ghost" data-act="orig">${S.orig ? '다듬은 문장 보기' : '원문 보기'}</button><button class="ghost" data-act="ko">${S.showKo ? '한글 숨기기' : '한글 보기'}</button></div>
-      <div class="card">${c.lines.map((l,i) => `<div class="ln"><div><div class="who ${l.speaker === '나' ? 'me' : ''}">${esc(l.speaker)}</div>
+      <div class="chat">${c.lines.map((l,i) => `<div class="ln ${l.speaker === '나' ? 'me' : ''}"><div class="bub"><div class="who">${esc(l.speaker)}</div>
         <div class="tx">${S.orig ? esc(l.original) : fmt(T(l))}</div>${S.orig ? '' : Py(l)}${S.showKo ? `<div class="ko">${fmt(l.ko)}</div>` : ''}</div>
         <button class="ic" data-act="line" data-v="${i}" aria-label="이 문장 듣기">${ICON.play}</button></div>`).join('')}</div>
       <button class="ghost wide" data-act="remove">이 대화 지우기</button>`;
@@ -262,8 +340,8 @@ function sets(){
   return out;
 }
 function drillHome(){
-  app.innerHTML = head() + `<div class="card soft"><b>1차</b> 문장을 ${S.sec}초 보고 외운 뒤, 가려지면 녹음해요.<br><b>2차</b> 해석만 보고 떠올려서 녹음해요.</div>` +
-  sets().map((s,i) => `<div class="card"><b style="font-size:18px">${esc(s.name)}</b> <span class="soft">${esc(s.theme)}</span>
+  app.innerHTML = head() + `<div class="how"><div><b>1차</b>${S.sec}초 보고 외운 뒤, 가려지면 녹음해요.</div><div><b>2차</b>해석만 보고 떠올려서 녹음해요.</div></div>` +
+  sets().map((s,i) => `<div class="card set c${i % 4}"><span class="hd">${esc(s.name)}</span> <span class="soft">${esc(s.theme)}</span>
     <ol class="ol">${s.items.map(x => `<li>${esc(x.ko)}</li>`).join('')}</ol>
     <div class="row"><button class="sec grow" data-act="start" data-v="${i}-1">1차 외워서 녹음</button><button class="pri grow" data-act="start" data-v="${i}-2">2차 해석만 보고</button></div></div>`).join('') +
   `<label class="row" style="min-height:44px"><input type="checkbox" id="up" ${S.upload ? 'checked' : ''} style="width:22px;height:22px"> 녹음을 구글 드라이브에 저장</label>
@@ -327,6 +405,7 @@ function next(){
 }
 function drill(){
   stop(); const d = S.drill, n = d.items.length, x = d.items[d.n], top = `<button class="ghost" data-act="quit">← 드릴 그만하기</button><h1>${esc(d.name)} · ${d.stage}차</h1>`;
+  theme({ ready: d.stage === 1 ? 'memo' : 'say2', show: 'memo', rec: d.stage === 1 ? 'say1' : 'say2', check: 'check', end: 'end' }[d.phase]);
   if (d.phase === 'ready') {
     app.innerHTML = top + (d.stage === 1
       ? `<div class="card"><ol class="ol"><li>외울 문장이 <b>${S.sec}초</b> 동안 보입니다.</li><li>문장이 가려지고 <b>녹음이 저절로 켜집니다.</b></li><li>${n}문장이 끝나면 정답지와 내 녹음을 맞춰 봅니다.</li></ol></div>
@@ -339,7 +418,7 @@ function drill(){
       <div class="cnt" id="cnt">${d.left}</div><button class="ghost wide" data-act="skip">다 외웠어요, 바로 녹음</button>`;
   } else if (d.phase === 'rec') {
     app.innerHTML = top + `<p class="soft">${n}문장 중 ${d.n + 1}번째 · ${d.stage === 1 ? '방금 본 문장을 말하세요' : '해석을 보고 말하세요'}</p><div class="card face"><div class="big" style="font-size:23px">${esc(x.ko)}</div></div>
-      <button class="rec on" data-act="said" aria-label="다 말했어요" style="margin-top:22px"></button><p class="c">${d.mute ? '소리 내어 말한 뒤 누르세요.' : '<b style="color:var(--red)">녹음 중</b> · 다 말했으면 누르세요.'}</p>
+      <button class="rec on" data-act="said" aria-label="다 말했어요" style="margin-top:22px"></button><p class="c">${d.mute ? '소리 내어 말한 뒤 누르세요.' : '<b>녹음 중</b> · 다 말했으면 누르세요.'}</p>
       ${d.stage === 1 ? '<button class="ghost wide" data-act="redo">문장 다시 보기</button>' : ''}`;
   } else if (d.phase === 'check') {
     app.innerHTML = top + `<h2 style="margin-top:4px">정답지</h2><p class="soft">내 녹음을 듣고 정답과 같은지 표시하세요.</p>` + d.items.map((x,i) => `<div class="card"><div class="ko">${i + 1}. ${esc(x.ko)}</div>
@@ -350,7 +429,7 @@ function drill(){
       `<button class="pri wide" id="fin" data-act="finish" disabled>모두 표시하면 저장할 수 있어요</button>`;
   } else {
     const more = sets()[d.i + 1];
-    app.innerHTML = `<h1>${esc(d.name)} · ${d.stage}차 완료</h1><div class="card"><p>모든 문장을 정답대로 말했습니다.${d.round > 1 ? ` ${d.round}번 만에 끝냈어요.` : ''}</p>
+    app.innerHTML = party() + `<div class="hero" style="background:#fff"><h1>${esc(d.name)} · ${d.stage}차 완료</h1><p>참 잘했어요!</p>${HERO}</div><div class="card"><p>모든 문장을 정답대로 말했습니다.${d.round > 1 ? ` ${d.round}번 만에 끝냈어요.` : ''}</p>
       ${d.stage === 1 ? `<button class="pri wide" data-act="start" data-v="${d.i}-2">2차: 해석만 보고 말하기</button>` : more ? `<button class="pri wide" data-act="start" data-v="${d.i + 1}-1">다음: ${esc(more.name)}</button>` : ''}<button class="sec wide" data-act="quit">드릴 목록으로</button></div>`;
   }
 }
