@@ -147,6 +147,48 @@ body[data-t=say1]{--bg:#ffa08f}
 body[data-t=say2]{--bg:#86cffa}
 body[data-t=check]{--bg:#cdebb8}
 body[data-t=end]{--bg:#2d2468}
+/* 배경 풍경 */
+html{background:var(--bg)}
+body{background:none}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(#8ec5f0,#c4e3fa 55%,#e8f5ff)}
+#bg svg{position:absolute;left:0;bottom:0;width:100%;height:min(46vh,430px)}
+body[data-t=script] #bg{background:linear-gradient(#ffd9a0,#ffe9c9 60%,#ffdcb0)}
+body[data-t=zh] #bg{background:linear-gradient(#ffb08f,#ffd0a4 50%,#ffe3b3)}
+body[data-t=points] #bg,body[data-t=check] #bg{background:linear-gradient(#a8dcf7,#dcf3e2 60%,#e6f7cf)}
+body[data-t=drill] #bg{background:linear-gradient(#ffc6da,#ffe3ec 55%,#fff1f4)}
+body[data-t=memo] #bg{background:linear-gradient(#ffcf3f,#ffe07a 60%,#ffe99c)}
+body[data-t=say1] #bg{background:linear-gradient(#ff9d8f,#ffb79f 55%,#ffd3ae)}
+body[data-t=say2] #bg{background:linear-gradient(#74c3f7,#b4e0fb 60%,#d8f1ff)}
+body[data-t=end] #bg{background:linear-gradient(#1f1950,#3b2d80 60%,#6a4a9c)}
+#bg i{position:absolute;top:0;display:block;scale:var(--z);animation:drop var(--d) linear infinite;will-change:transform}
+@keyframes drop{0%{transform:translate3d(0,-6vh,0) rotate(0)}50%{transform:translate3d(var(--dx),50vh,0) rotate(190deg)}100%{transform:translate3d(0,106vh,0) rotate(380deg)}}
+@keyframes rise{0%{transform:translate3d(0,106vh,0)}50%{transform:translate3d(var(--dx),50vh,0)}100%{transform:translate3d(0,-14vh,0)}}
+@keyframes drift{0%{transform:translateX(-60vw)}100%{transform:translateX(110vw)}}
+@keyframes flit{0%{transform:translate(-12vw,20vh)}25%{transform:translate(12vw,8vh)}50%{transform:translate(34vw,26vh)}75%{transform:translate(14vw,40vh)}100%{transform:translate(-12vw,20vh)}}
+@keyframes flap{50%{transform:scaleX(.25)}}
+@keyframes twinkle{50%{opacity:.25}}
+@keyframes sway{50%{transform:translateX(-40px)}}
+@keyframes burst{0%{transform:scale(.05);opacity:0}12%{opacity:1}60%{transform:scale(1);opacity:.9}100%{transform:scale(1.150) translateY(14px);opacity:0}}
+#bg .snow{width:13px;height:13px;box-shadow:0 0 6px #ffffffb0;border-radius:50%;background:#fff;opacity:.95}
+#bg .leaf{width:20px;height:20px;border-radius:2px 90% 2px 90%;background:#e2762f}#bg .leaf.v1{background:#f0a13c}#bg .leaf.v2{background:#c9502f}
+#bg .petal{width:15px;height:15px;border-radius:90% 4px 90% 40%;background:#ff8fb3}#bg .petal.v1{background:#fff}#bg .petal.v2{background:#ffadc6}
+#bg .lamp{width:34px;height:42px;border-radius:14px 14px 9px 9px;background:linear-gradient(#e8432f,#ff8b3d 70%,#ffe08a);box-shadow:0 0 22px #ff9d4a;animation-name:rise;animation-duration:calc(var(--d)*1.800)}
+#bg .bub{width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:#ffffff40;animation-name:rise}
+#bg .cloud{left:0!important;top:var(--y);width:120px;height:34px;border-radius:34px;background:#fff;opacity:.6;animation-name:drift;animation-duration:calc(var(--d)*4);animation-delay:calc(var(--d)*-1.700)}
+#bg .cloud.v1{animation-delay:calc(var(--d)*-.3)}#bg .cloud.v2{animation-delay:calc(var(--d)*-2.900)}
+#bg .cloud::before,#bg .cloud::after{content:"";position:absolute;border-radius:50%;background:inherit;width:54px;height:54px;left:22px;top:-26px}#bg .cloud::after{width:40px;height:40px;left:62px;top:-16px}
+#bg .bfly{animation-name:flit;animation-timing-function:ease-in-out;animation-duration:calc(var(--d)*1.600);display:flex;--k:#ff9640}#bg .bfly.v1{--k:#fff}#bg .bfly.v2{--k:#ff86ad}
+#bg .bfly em{width:14px;height:20px;border-radius:80% 20% 60% 40%;background:var(--k);transform-origin:right;animation:flap .35s ease-in-out infinite}#bg .bfly em+em{border-radius:20% 80% 40% 60%;transform-origin:left}
+#bg .fire{top:var(--y);width:150px;height:150px;margin-left:-60px;border-radius:50%;background:repeating-conic-gradient(var(--k) 0 4deg,#0000 4deg 20deg);-webkit-mask:radial-gradient(#0000 22%,#000 24% 66%,#0000 70%);mask:radial-gradient(#0000 22%,#000 24% 66%,#0000 70%);animation-name:burst;animation-timing-function:ease-out;--k:#ffd54a}#bg .fire.v1{--k:#ff86ad}#bg .fire.v2{--k:#8fe0ff}
+#bg s{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:twinkle 4s infinite}
+#bg .bulbs{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around}
+#bg .bulbs b{position:relative;width:10px;height:14px;border-radius:50% 50% 60% 60%;background:#fff3b0;box-shadow:0 0 14px 4px #ffc94d;animation:twinkle 4s infinite}
+#bg .wave{animation:sway 6s ease-in-out infinite}#bg .w2{animation-duration:8s;animation-direction:reverse}
+#bg .rays{animation:spin 80s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+.bar{background:none}
+.cmp{background:#eef4ff}
+main>.row>.ghost,main>.ghost,main>.row>label,main>label.row{background:#ffffffa6;border-radius:14px;padding:8px 14px!important}
+@media (prefers-reduced-motion:reduce){#bg *{animation-play-state:paused!important}}
 .pri{box-shadow:0 4px 0 #102a7a}
 .hero{background:#fff;padding:0;display:flex;flex-direction:column;box-shadow:0 4px 0 #1c25411a}
 .hero h1{padding:14px 20px 0}.hero p{padding:0 20px 18px}
@@ -159,6 +201,12 @@ body[data-t=end]{--bg:#2d2468}
 .item{grid-template-columns:64px 1fr}
 .item .no{width:64px;height:64px;border-radius:18px;object-fit:cover;background:none}
 #busy{background:#cfeaffee}
+.letter{border-left:10px solid #ffd54a}.hd{font:400 22px/1.3 'Jua',sans-serif}
+.today{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;width:100%;text-align:left;background:#ffd54a;color:var(--ink)}
+.today img{border-radius:18px}.today b{display:block;font:400 24px/1.3 'Jua',sans-serif}
+.pick{display:flex;align-items:center;gap:10px;min-height:46px;font-weight:400}.pick input{width:22px;height:22px;flex:none}
+input[type=date]{width:100%;min-height:50px;padding:12px;border:2px solid #aab4d4;border-radius:14px;background:#fff;margin:4px 0 14px}
+form button.wide{margin-top:4px}
 /* 드릴 세트와 녹음 */
 .set{border-top:12px solid var(--c)}
 .set .hd{font-family:'Jua',sans-serif;font-size:22px}
@@ -185,6 +233,7 @@ body[data-t=end]{--bg:#2d2468}
 </style>
 </head>
 <body>
+<div id="bg" aria-hidden="true"></div>
 <main id="app"></main>
 <div id="busy" hidden><div class="spin"></div><div id="busyText" role="status"></div></div>
 <div id="toast" role="alert" hidden></div>
@@ -196,7 +245,7 @@ const plain = s => String(s ?? '').replace(/\*\*/g, '');
 const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*\*/g, '');
 const store = { get(k){ try { return localStorage.getItem('rp_'+k) || ''; } catch(e){ return ''; } }, set(k,v){ try { localStorage.setItem('rp_'+k, v); } catch(e){} } };
 const S = { token: store.get('token'), me: null, items: [], text: '', title: '', newLang: store.get('lang') || '영어',
-  conv: null, tab: 'script', lang: 'en', orig: false, showKo: true, rate: 1, upload: store.get('upload') !== 'no', drill: null, sec: +store.get('sec') || 5 };
+  conv: null, tab: 'script', lang: 'en', orig: false, showKo: true, rate: 1, upload: store.get('upload') === 'yes', saving: null, drill: null, sec: +store.get('sec') || 5 };
 const ICON = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.500-4zM14 3.200v2.100a7 7 0 0 1 0 13.400v2.100a9 9 0 0 0 0-17.600z"/></svg>',
   star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 17.300 6.200 3.700-1.600-7L22 9.200l-7.200-.6L12 2 9.200 8.600 2 9.200 7.500 14l-1.700 7z"/></svg>'
@@ -265,7 +314,35 @@ async function playAll(list){
 function playOne(text){ if (!synth) return playAll([]); stop(); if (text) speak(text); }
 
 /* 화면 */
-function theme(t){ document.body.dataset.t = t; $('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim(); }
+/* 배경 풍경: 하늘색은 CSS, 땅 그림은 SVG, 날리는 것은 CSS 애니메이션 */
+const pine = (x,y,k,c) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-4 0h8v12h-8z" fill="#8a6a55"/><path d="M0-62 20-30H10L28 0h-56L-10-30h-10z" fill="${c || '#5f9c8c'}"/><path d="M0-62 11-44Q5-48 0-42-5-48-11-44zM-15-22Q-8-14 0-20 8-14 15-22L28 0Q18-8 9-1 0-8-9-1-18-8-28 0z" fill="#fff"/></g>`;
+const pagoda = (x,y,k,c) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${c}"><path d="M-3-96h6v14h-6zM-26-68Q-10-72 0-84 10-72 26-68L22-62h-44zM-14-62h28v14h-28zM-34-34Q-14-38 0-50 14-38 34-34L29-28h-58zM-19-28h38v12h-38zM-42 0Q-18-4 0-18 18-4 42 0L36 6h-72zM-26 6h52v30h-52z"/></g>`;
+const tower = (x,y,k,c) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0-130 12-100H-12zM-14-100h28v30h-28zM-11-70h22v106h-22z" fill="${c}"/><circle cy="-85" r="9" fill="#fff8df"/><path d="M0-91v6h5" stroke="${c}" stroke-width="2" fill="none"/></g>`;
+const tree = (x,y,k,a,b) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-4 0Q0-20-2-40h6Q2-20 6 0z" fill="#8a5a4a"/><circle cx="-16" cy="-44" r="18" fill="${a}"/><circle cx="16" cy="-46" r="19" fill="${a}"/><circle cy="-62" r="22" fill="${b}"/><circle cx="4" cy="-40" r="15" fill="${b}"/></g>`;
+const house = (x,w,h,c,r) => `<path d="M${x} 270v-${h}l${w/2}-26 ${w/2} 26v${h}z" fill="${c}"/><path d="M${x-5} ${270-h}l${w/2+5}-31 ${w/2+5} 31z" fill="${r}"/>` + [0,1].map(i => [0,1].map(j => `<rect x="${x+w*.18+i*w*.38}" y="${284-h+j*34}" width="${w*.24}" height="20" rx="3" fill="#ffe39a"/>`).join('')).join('');
+const flower = (x,y,c) => `<g transform="translate(${x} ${y})"><path d="M0 0v14" stroke="#4d9150" stroke-width="2.500"/>${[0,72,144,216,288].map(a => `<circle r="4.200" cy="-5.500" transform="rotate(${a})" fill="${c}"/>`).join('')}<circle r="3.200" fill="#ffd54a"/></g>`;
+const garden = '<path d="M0 150Q90 96 200 140T400 120V270H0z" fill="#a9d98f"/>' + tower(66,142,.62,'#8fc077') + pagoda(336,120,.6,'#8fc077') + '<path d="M0 190Q110 140 230 186T400 168V270H0z" fill="#84c46c"/>' + tree(120,186,.8,'#67b058','#79bf66') + tree(290,188,.95,'#67b058','#79bf66') + '<path d="M0 226Q130 190 260 222T400 210V270H0z" fill="#62ac54"/>' + [[24,218,'#ff9ab8'],[52,226,'#fff'],[92,216,'#ffb35c'],[166,218,'#ff9ab8'],[204,226,'#fff'],[258,232,'#ff9ab8'],[312,224,'#ffb35c'],[352,222,'#fff'],[382,226,'#ff9ab8']].map(f => flower(...f)).join('');
+const sea = (a,b,c) => `<g class="wave w1"><path d="M-80 178q20-12 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V270H-80z" fill="${a}"/></g><g class="wave w2"><path d="M-80 204q20-12 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V270H-80z" fill="${b}"/></g><g class="wave w1"><path d="M-80 232q20-12 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V270H-80z" fill="${c}"/></g>`;
+const LAND = {
+  home: '<path d="M0 160 70 84l52 54 62-82 74 90 54-56 88 84V270H0z" fill="#b4d5ef"/><path d="M184 56l-20 27q12-6 20 3 9-9 21-4zM70 84 54 101q9-4 16 2 8-6 14-2z" fill="#fff"/>' + tower(110,166,.7,'#8fb6d8') + pagoda(300,164,.72,'#8fb6d8') + '<path d="M0 188Q90 146 200 184T400 160V270H0z" fill="#e4f2fd"/>' + pine(36,186,.9) + pine(74,190,.62) + pine(236,192,.7) + pine(366,178,1) + '<path d="M0 226Q120 184 240 220T400 206V270H0z" fill="#fff"/><g transform="translate(182 220)"><circle r="21" cy="0" fill="#f7fbff" stroke="#c9dff0" stroke-width="2"/><circle r="14" cy="-29" fill="#f7fbff" stroke="#c9dff0" stroke-width="2"/><path d="M-13-20q13 7 26 0v6q-13 7-26 0z" fill="#c41e30"/><path d="M6-16l8 14-7 2-6-14z" fill="#c41e30"/><circle cx="-5" cy="-32" r="2" fill="#1c2541"/><circle cx="5" cy="-32" r="2" fill="#1c2541"/><path d="M0-28l11 3-11 2z" fill="#ff9640"/><path d="M-12-41h24v4h-24zM-8-54H8v13H-8z" fill="#1a3fb0"/></g>',
+  script: house(-10,74,120,'#e2a878','#b8694c') + house(72,62,92,'#eec08f','#c97f55') + house(142,80,136,'#d99a6c','#a95c45') + house(230,64,100,'#efc797','#c97f55') + house(302,84,126,'#e2a878','#b8694c') + '<path d="M0 252h400v18H0z" fill="#b97f5c"/>' + tree(66,254,.9,'#e58a3c','#f2a64b') + tree(296,254,1,'#d9682f','#ee9140') + '<path d="M214 254v-88" stroke="#5a4038" stroke-width="4"/><circle cx="214" cy="160" r="20" fill="#fff0b0" opacity=".5"/><circle cx="214" cy="160" r="10" fill="#fff0b0"/>',
+  zh: '<path d="M0 170Q80 110 170 156T400 110V270H0z" fill="#f29a7c"/>' + pagoda(82,160,1.050,'#c9503f') + pagoda(318,176,1.350,'#b53b36') + '<path d="M0 214Q110 176 220 210T400 196V270H0z" fill="#a8332f"/><path d="M0 268v-34l34-20 34 20v34zM140 268v-28l30-18 30 18v28zM234 268v-24l26-16 26 16v24z" fill="#7d2429"/>' + [[34,244],[170,248],[260,250]].map(([x,y]) => `<rect x="${x-9}" y="${y}" width="18" height="14" rx="2" fill="#ffd98a"/>`).join(''),
+  points: garden, check: garden,
+  drill: '<path d="M0 160 80 98l70 58 90-84 84 82 76-46V270H0z" fill="#f3b2cb"/><path d="M240 72l-22 21q12-4 22 4 10-8 21-5z" fill="#fff"/>' + pagoda(206,186,.85,'#d886a8') + '<path d="M0 198Q100 158 210 194T400 176V270H0z" fill="#f9c6d8"/>' + tree(56,204,1.300,'#ff9dbd','#ffb7cf') + tree(338,196,1.450,'#ff9dbd','#ffb7cf') + tree(130,206,.8,'#ffb0ca','#ffc6d9') + '<path d="M0 230Q130 200 260 228T400 216V270H0z" fill="#a8d59a"/>',
+  memo: '<g transform="translate(200 214)"><g class="rays">' + Array.from({length:12}, (x,i) => `<path d="M-9-92 0-190 9-92z" transform="rotate(${i*30})" fill="#ffe88f"/>`).join('') + '</g><circle r="78" fill="#fff3bd"/><circle r="62" fill="#ff9f45"/></g><path d="M0 206Q100 166 210 204T400 184V270H0z" fill="#f2b32d"/><path d="M0 236Q130 200 260 234T400 220V270H0z" fill="#dd9420"/>',
+  say1: '<circle cx="200" cy="172" r="92" fill="#ffc3a6"/><circle cx="200" cy="172" r="66" fill="#fff0c4"/>' + sea('#ff8a7c','#ee6f68','#d9575a'),
+  say2: '<circle cx="306" cy="96" r="40" fill="#fff6cf"/><path d="M60 176h96l-14 26H76zM104 82v90H64zM112 98v74h34z" fill="#fff"/><path d="M60 176h96l-14 26H76z" fill="#c41e30"/>' + sea('#5bb4ee','#3a9bdf','#2482cb'),
+  end: '<path d="M0 270V188h26v-24h22v24h16v-52h28v52h14V150h30v44h20v-30h18v30h22v-62h14l6-22 6 22h14v62h20v-40h30v40h18v-24h24v24h16v-54h26v54h30v82z" fill="#473a8c"/><path d="M0 270v-46h40v-18h34v18h40v-26h30v26h52v-16h36v16h40v-30h32v30h38v-14h30v14h28v46z" fill="#1f194d"/>' + Array.from({length:34}, (x,i) => `<rect x="${(i*53)%392}" y="${206+(i*29)%54}" width="5" height="6" fill="#ffd98a" opacity="${i%3 ? .85 : .4}"/>`).join('')
+};
+const FLY = { home: ['snow', 80], script: ['leaf', 14], zh: ['lamp', 11], points: ['bfly', 6], check: ['bfly', 5], drill: ['petal', 26], memo: ['cloud', 4], say1: ['cloud', 3], say2: ['bub', 10], end: ['fire', 6] };
+function scene(t){
+  const [k, n] = FLY[t], r = (i,m) => { const x = Math.sin(i * 127.100 + m * 3.700) * 43758.500; return (x - Math.floor(x)) * m; };
+  $('#bg').innerHTML = (t === 'script' || t === 'zh' ? `<div class="bulbs">${Array.from({length:12}, (x,i) => `<b style="top:${8 + 16 * Math.sin((i % 6) / 5 * Math.PI)}px;animation-delay:${-i * .37}s"></b>`).join('')}</div>` : '') +
+    (t === 'end' ? Array.from({length:40}, (x,i) => `<s style="left:${r(i+1,100)}%;top:${r(i+5,62)}%;animation-delay:${-r(i,4)}s"></s>`).join('') : '') +
+    Array.from({length:n}, (x,i) => `<i class="${k} v${i % 3}" style="left:${k === 'fire' ? [8,72,38,86,18,58][i] : r(i+1,100)}%;--z:${(.55 + r(i+3,60) / 100).toFixed(2)};--dx:${Math.round(r(i+2,120) - 60)}px;--d:${(k === 'fire' ? 3.500 : 9 + r(i+4,11)).toFixed(1)}s;--y:${Math.round(6 + r(i+2,46))}%;animation-delay:${(-r(i+6,19)).toFixed(1)}s">${k === 'bfly' ? '<em></em><em></em>' : ''}</i>`).join('') +
+    `<svg viewBox="0 0 400 270" preserveAspectRatio="xMidYMax slice">${LAND[t]}</svg>`;
+}
+function theme(t){ if (document.body.dataset.t !== t) scene(t); document.body.dataset.t = t; $('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim(); }
 // 그림을 누르면 말풍선 속 말을 읽어 줍니다.
 const ART = { welcome: ['Hello!', '책을 들고 인사하는 선생님과 미로 정원에서 지도를 든 코기'], cafe: ['One latte, please!', '카페에서 커피를 마시는 선생님과 커다란 라테 앞의 코기'], market: ['多少钱？', '야시장에서 만두를 가리키는 선생님과 요리사 모자를 쓴 코기'], directions: ['Turn left!', '왼쪽을 가리키는 선생님과 가방을 메고 달리는 코기'], cheer: ['加油！', '엄지를 든 선생님과 지도를 두른 코기'], finish: ['We did it!', '불꽃놀이 아래에서 하이파이브하는 선생님과 메달을 건 코기'] };
 const art = (n, c) => `<button type="button" class="art ${c || ''}" data-act="say" data-v="${ART[n][0]}" aria-label="${ART[n][1]}. 눌러서 듣기"><img src="img/${n}.webp" alt="" width="1080" height="720"></button>`;
@@ -299,7 +376,7 @@ function login(){
   ${joining ? '<label for="rn">이름</label><input type="text" id="rn" placeholder="선생님이 알아볼 수 있는 이름" autocomplete="name" required>' : ''}
   <label for="pw">비밀번호</label><input type="password" id="pw" value="${esc(old.pw)}" placeholder="${joining ? '6자 이상' : ''}" autocomplete="${joining ? 'new' : 'current'}-password" required>
   ${joining ? `<label for="cd">가입 코드</label><input type="text" id="cd" value="${esc(invited)}" placeholder="선생님께 받은 코드" autocapitalize="characters" autocomplete="off" required>
-    <p class="soft">내 녹음과 연습 기록은 나와 선생님(관리자)만 볼 수 있습니다. 녹음은 선생님의 구글 드라이브에 저장되며, 드릴 화면에서 저장을 끌 수 있습니다.</p>` : ''}
+    <p class="soft">연습 기록은 나와 선생님(관리자)만 볼 수 있습니다. 녹음은 정답과 맞춰 볼 때만 쓰고 저장하지 않습니다. 드릴 화면에서 저장을 켜면 선생님의 구글 드라이브에 저장됩니다.</p>` : ''}
   <div ${S.server ? 'hidden' : ''}><label for="sv">앱스크립트 주소</label><input type="text" id="sv" value="${esc(S.server)}" placeholder="https://script.google.com/…/exec" inputmode="url" autocapitalize="off"></div>
   <button class="pri wide">${joining ? '가입하고 시작하기' : '들어가기'}</button>
   ${joining ? '' : '<p class="soft" style="margin:0">비밀번호를 잊었다면 선생님께 새 비밀번호를 받으세요.</p><button type="button" class="ghost wide" style="margin:0" data-act="server">앱스크립트 주소 바꾸기</button>'}</form><div id="inst"></div>`;
@@ -314,10 +391,13 @@ function enter(r){ S.token = r.token; S.me = r.me; store.set('token', r.token); 
 function logout(){ stop(); dropRec(); S.token = ''; S.me = S.conv = S.drill = null; S.items = []; store.set('token', ''); store.set('pin', ''); app.innerHTML = ''; login(); }
 async function home(){
   stop(); dropRec();
-  const r = await busy('불러오는 중', () => api('list')); if (!r) { if (!app.innerHTML) login(); return; }
-  S.items = r.items; S.me = r.me; S.conv = null; S.drill = null;
+  const r = await busy('불러오는 중', async () => { await S.saving; return api('list'); }); if (!r) { if (!app.innerHTML) login(); return; }
+  S.items = r.items; S.me = r.me; S.v = r.v || 2; S.hw = r.homework || []; S.conv = null; S.drill = null;
   theme('home'); const mine = S.items.filter(c => c.mine), given = S.items.filter(c => !c.mine);
-  app.innerHTML = `<div class="hero"><h1>${esc(S.me.name)}님, 안녕하세요!</h1><p>오늘은 어떤 대화를 연습할까요?</p>${art('welcome')}</div>
+  app.innerHTML = `<div class="hero"><h1>${esc(S.me.name.replace(/님$/, ''))}님, 안녕하세요!</h1><p>오늘은 어떤 대화를 연습할까요?</p>${art('welcome')}</div>
+  ${(r.notes || []).map(n => `<div class="card letter"><div class="hd">선생님 한마디</div>${n.about ? `<div class="soft">${esc(n.about)}</div>` : ''}<p style="white-space:pre-wrap">${esc(n.text)}</p><button class="sec" data-act="noted" data-v="${esc(n.no)}">확인했어요</button></div>`).join('')}
+  ${S.hw.length ? '<h2>숙제</h2>' + S.hw.map((h,i) => `<div class="card set c1"><div class="row"><span class="hd grow">${esc(h.set)} · ${h.stage}차</span>${dday(h.left)}</div><div class="soft">${esc(h.title)} · ${esc(h.until)}까지</div><button class="pri wide" style="margin:12px 0 0" data-act="hw" data-v="${i}">숙제 하기</button></div>`).join('') : ''}
+  ${r.due ? `<button class="card today" data-act="review"><img src="img/t-both.webp" alt="" width="64" height="64"><span><b>오늘의 복습</b><span>어려웠던 문장 ${r.due}개를 다시 말해 봐요</span></span></button>` : ''}
   <button class="pri wide" data-act="new">새 대화 만들기</button>
   <div class="row" style="margin-bottom:8px"><button class="sec grow" data-act="history">내 연습 기록</button>${S.me.admin ? '<button class="sec grow" data-act="members">회원 관리</button>' : ''}</div>` +
   (mine.length ? '<h2>내 대화</h2>' + mine.map(convCard).join('') : '') + (given.length ? '<h2>선생님이 나눠 준 대화</h2>' + given.map(convCard).join('') : '') +
@@ -328,13 +408,18 @@ async function home(){
 }
 const convCard = (c,i) => `<button class="card item c${i % 4}" data-act="open" data-v="${esc(c.id)}"><img class="no" src="img/t-${c.lang === '중국어' ? 'zh' : c.lang === '영어' ? 'en' : 'both'}.webp" alt="" width="64" height="64"><span><b>${esc(c.title)}</b><span class="soft">${esc(c.date)} · ${esc(c.lang)} · ${esc(c.count)}문장${c.mine && c.shared ? ' · 나눠 줌' : ''}</span></span></button>`;
 
+const dday = n => `<span class="tag ${n < 0 ? '' : 'b'}">${n < 0 ? '기한 지남' : n === 0 ? '오늘까지' : n + '일 남음'}</span>`;
+const noteList = (ns, seen) => ns.map(n => `<div class="card letter"><div class="soft">${esc(n.at)}${seen ? (n.seen ? ' · 읽음' : ' · 아직 안 읽음') : ''}</div>${n.about ? `<div class="soft">${esc(n.about)}</div>` : ''}<div style="white-space:pre-wrap">${esc(n.text)}</div></div>`).join('');
 /* 연습 기록: 본인 것, 또는 관리자가 보는 회원 것 */
 async function records(m){
   const r = await busy('기록을 불러오는 중', () => api('history', m ? { id: m.id } : {})); if (!r) return;
-  theme('script'); let day = '';
+  theme('script'); let day = ''; S.who = m || null; const teach = m && S.v >= 3;
   app.innerHTML = `<button class="ghost" data-act="${m ? 'members' : 'home'}">← ${m ? '회원 관리' : '내 대화'}</button><h1>${m ? esc(m.name) + '님의 연습' : '내 연습 기록'}</h1><p class="soft">지금까지 ${r.total}문장을 말했습니다.${r.total > r.items.length ? ` 최근 ${r.items.length}개를 보여 줍니다.` : ''}</p>` +
+  (teach ? `<div class="card"><label for="nt">${esc(m.name)}님께 한마디</label><div id="ab" class="soft" hidden></div><textarea id="nt" style="min-height:90px" maxlength="500" placeholder="예: 관사 a만 챙기면 완벽해요!"></textarea><button class="pri wide" style="margin:0" data-act="noteadd">보내기</button></div>` : '') +
+  ((r.hard || []).length ? `<h2>${m ? '어려워하는 문장' : '복습 중인 문장'}</h2>` + r.hard.map(x => `<div class="card"><div class="ko">${esc(x.ko)}</div><div class="ans">${esc(x.answer)}</div>${teach ? `<button class="ghost" style="padding-left:0" data-act="about" data-v="${esc(x.answer)}">이 문장에 한마디</button>` : ''}</div>`).join('') : '') +
+  `<div id="nl">${(r.notes || []).length ? '<h2>선생님 한마디</h2>' + noteList(r.notes, m) : ''}</div>` +
   (r.items.map(x => { const d = x.at.slice(0,10), h = d !== day ? `<h2>${esc(day = d)}</h2>` : ''; return h + `<div class="card"><div class="row"><span class="tag ${x.result === '다시' ? '' : 'g'}">${esc(x.result)}</span><span class="soft">${esc(x.stage)} · ${esc(x.title)} · ${esc(x.at.slice(11,16))}</span></div>
-    <div class="ko" style="margin-top:6px">${esc(x.ko)}</div><div class="ans">${esc(x.answer)}</div>${x.audio ? `<button class="sec" style="width:100%;margin-top:10px" data-act="listen" data-v="${esc(x.audio)}">녹음 듣기</button>` : ''}</div>`; }).join('') || '<div class="card">아직 연습 기록이 없습니다.</div>');
+    <div class="ko" style="margin-top:6px">${esc(x.ko)}</div><div class="ans">${esc(x.answer)}</div>${x.audio ? `<button class="sec" style="width:100%;margin-top:10px" data-act="listen" data-v="${esc(x.audio)}">녹음 듣기</button>` : ''}${teach ? `<button class="ghost" style="padding-left:0" data-act="about" data-v="${esc(x.answer)}">이 문장에 한마디</button>` : ''}</div>`; }).join('') || '<div class="card">아직 연습 기록이 없습니다.</div>');
   scrollTo(0,0);
 }
 /* 회원 관리 (관리자) */
@@ -348,8 +433,30 @@ function showMembers(){
   app.innerHTML = `<button class="ghost" data-act="home">← 내 대화</button><h1>회원 관리</h1>
   <div class="card"><div class="soft">가입 코드</div><div class="code">${esc(S.code)}</div><button class="pri wide" data-act="invite">초대 글 복사하기</button><textarea id="inv" aria-label="초대 글" hidden readonly></textarea>
   <button class="ghost wide" style="margin:0" data-act="newcode">코드 새로 만들기</button></div>
-  <h2>회원 ${S.members.length}명</h2>` + (S.members.map((m,i) => `<div class="card set c${i % 4}"><div class="row"><span class="hd grow">${esc(m.name)}</span>${m.paused ? '<span class="tag">사용 중지</span>' : ''}</div><div class="soft">아이디 ${esc(m.id)} · 최근 7일 ${m.week}문장 · ${m.last ? '마지막 연습 ' + esc(m.last) : '아직 연습 전'}</div>
-    <button class="sec wide" style="margin:12px 0 4px" data-act="mrec" data-v="${i}">연습 기록과 녹음</button><div class="row"><button class="ghost grow" data-act="mreset" data-v="${i}">비밀번호 새로 만들기</button><button class="ghost grow" data-act="mpause" data-v="${i}">${m.paused ? '다시 허용' : '사용 중지'}</button></div><div id="mp${i}"></div></div>`).join('') || '<div class="card">아직 회원이 없습니다. 초대 글을 복사해 보내 보세요.</div>');
+  ${S.v >= 3 ? '<button class="sec wide" data-act="homework">숙제 현황</button>' : ''}<h2>회원 ${S.members.length}명</h2>` + (S.members.map((m,i) => `<div class="card set c${i % 4}"><div class="row"><span class="hd grow">${esc(m.name)}</span>${m.paused ? '<span class="tag">사용 중지</span>' : ''}</div><div class="soft">아이디 ${esc(m.id)} · 최근 7일 ${m.week}문장 · ${m.last ? '마지막 연습 ' + esc(m.last) : '아직 연습 전'}</div>
+    <button class="sec wide" style="margin:12px 0 4px" data-act="mrec" data-v="${i}">${S.v >= 3 ? '연습 기록과 한마디' : '연습 기록'}</button><div class="row"><button class="ghost grow" data-act="mreset" data-v="${i}">비밀번호 새로 만들기</button><button class="ghost grow" data-act="mpause" data-v="${i}">${m.paused ? '다시 허용' : '사용 중지'}</button></div><div id="mp${i}"></div></div>`).join('') || '<div class="card">아직 회원이 없습니다. 초대 글을 복사해 보내 보세요.</div>');
+}
+/* 숙제 (관리자) */
+async function assignForm(){
+  const list = sets().filter(x => !x.name.startsWith('내 드릴')); if (!list.length) return toast('드릴이 들어 있는 대화만 숙제로 낼 수 있습니다.');
+  const r = await busy('회원을 불러오는 중', () => api('members')); if (!r) return; const ms = r.items.filter(m => !m.paused);
+  if (!ms.length) return toast('아직 회원이 없습니다. 회원 관리에서 먼저 초대해 주세요.');
+  const c = S.conv, iso = n => new Date(Date.now() + n * 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0,10); S.hwStage = 2; theme('points');
+  const box = (n, v, t) => `<label class="pick"><input type="checkbox" name="${n}" value="${esc(v)}" checked> ${t}</label>`;
+  app.innerHTML = `<button class="ghost" data-act="tab" data-v="drill">← ${esc(c.title)}</button><h1>숙제 내기</h1><form id="hf"><div class="card"><b>드릴</b>${list.map(x => box('s', x.name, `${esc(x.name)} <span class="soft">${esc(x.theme)}</span>`)).join('')}</div>
+    <label>연습 방법</label>${seg('hstage', 2, [[1,'1차 외워서'],[2,'2차 해석만']])}
+    <div class="card"><b>누구에게</b>${ms.map(m => box('m', m.id, esc(m.name))).join('')}</div>
+    <label for="un">언제까지</label><input type="date" id="un" value="${iso(3)}" min="${iso(0)}" required><button class="pri wide">숙제 보내기</button></form>`;
+  scrollTo(0,0);
+  $('#hf').onsubmit = async e => { e.preventDefault(); const on = n => [...document.querySelectorAll(`[name=${n}]:checked`)].map(x => x.value);
+    const q = await busy('숙제를 보내는 중', () => api('assign', { id: c.id, sets: on('s'), members: on('m'), stage: S.hwStage, until: $('#un').value, lang: S.lang === 'zh' ? '중국어' : '영어' })); if (!q) return;
+    await homework(); toast(`${q.count}명에게 숙제를 냈습니다.`); };
+}
+async function homework(){
+  const r = await busy('숙제를 불러오는 중', () => api('homework')); if (!r) return; theme('points');
+  app.innerHTML = `<button class="ghost" data-act="members">← 회원 관리</button><h1>숙제 현황</h1><p class="soft">대화를 열고 복습 드릴에서 숙제를 낼 수 있습니다.</p>` + (r.items.map((h,i) => { const n = h.who.filter(w => w.done).length; return `<div class="card set c${i % 4}"><div class="row"><span class="hd grow">${esc(h.title)}</span>${n === h.who.length ? '<span class="tag g">모두 완료</span>' : dday(h.left)}</div><div class="soft">${esc(h.set)} · ${esc(h.stage)}차 · ${esc(h.until)}까지 · ${h.who.length}명 중 ${n}명 완료</div>
+    <div class="row" style="margin:10px 0 4px">${h.who.map(w => `<span class="tag ${w.done ? 'g' : ''}">${esc(w.name)} ${w.done ? (w.late ? '늦게 완료' : '완료') : '아직'}</span>`).join('')}</div><button class="ghost" style="padding-left:0" data-act="unassign" data-v="${esc(h.no)}">숙제 취소</button></div>`; }).join('') || '<div class="card">아직 낸 숙제가 없습니다.</div>');
+  scrollTo(0,0);
 }
 function pwForm(){
   theme('home');
@@ -416,11 +523,11 @@ function sets(){
   return out;
 }
 function drillHome(){
-  app.innerHTML = head() + `<div class="how"><div><b>1차</b>${S.sec}초 보고 외운 뒤, 가려지면 녹음해요.</div><div><b>2차</b>해석만 보고 떠올려서 녹음해요.</div></div>` +
+  app.innerHTML = head() + (S.me.admin && S.v >= 3 ? '<button class="sec wide" data-act="assign">회원에게 숙제 내기</button>' : '') + `<div class="how"><div><b>1차</b>${S.sec}초 보고 외운 뒤, 가려지면 녹음해요.</div><div><b>2차</b>해석만 보고 떠올려서 녹음해요.</div></div>` +
   sets().map((s,i) => `<div class="card set c${i % 4}"><span class="hd">${esc(s.name)}</span> <span class="soft">${esc(s.theme)}</span>
     <ol class="ol">${s.items.map(x => `<li>${esc(x.ko)}</li>`).join('')}</ol>
     <div class="row"><button class="sec grow" data-act="start" data-v="${i}-1">1차 외워서 녹음</button><button class="pri grow" data-act="start" data-v="${i}-2">2차 해석만 보고</button></div></div>`).join('') +
-  `<label class="row" style="min-height:44px"><input type="checkbox" id="up" ${S.upload ? 'checked' : ''} style="width:22px;height:22px"> 녹음을 구글 드라이브에 저장</label>
+  `<label class="row" style="min-height:44px"><input type="checkbox" id="up" ${S.upload ? 'checked' : ''} style="width:22px;height:22px"> 녹음을 구글 드라이브에 저장 (선택)</label>
   <h2>내 드릴에 넣을 문장</h2><p class="soft">별을 켜면 대본 문장이 세 개씩 묶여 드릴로 나옵니다.</p>
   <div class="card">${S.conv.lines.map((l,i) => `<div class="ln"><div><div>${esc(plain(T(l)))}</div><div class="ko">${esc(plain(l.ko))}</div></div>
   <button class="ic star" data-act="star" data-v="${i}" aria-pressed="${l.star}" aria-label="드릴에 넣기">${ICON.star}</button></div>`).join('')}</div>`;
@@ -480,7 +587,7 @@ function next(){
   d.phase = 'check'; drill(); scrollTo(0,0);
 }
 function drill(){
-  stop(); const d = S.drill, n = d.items.length, x = d.items[d.n], top = `<button class="ghost" data-act="quit">← 드릴 그만하기</button><h1>${esc(d.name)} · ${d.stage}차</h1>`;
+  stop(); const d = S.drill, n = d.items.length, x = d.items[d.n], top = `<button class="ghost" data-act="quit">← 드릴 그만하기</button><h1>${esc(d.name)}${d.review ? '' : ` · ${d.stage}차`}</h1>`;
   theme({ ready: d.stage === 1 ? 'memo' : 'say2', show: 'memo', rec: d.stage === 1 ? 'say1' : 'say2', check: 'check', end: 'end' }[d.phase]);
   if (d.phase === 'ready') {
     app.innerHTML = top + art(d.stage === 1 ? 'cheer' : 'directions', 'wide-art') + (d.stage === 1
@@ -504,9 +611,9 @@ function drill(){
       <div class="row" style="margin-top:8px">${[['again','다시 할래요'],['good','정답대로 했어요']].map(([v,t]) => `<button class="mk" data-act="mark" data-v="${i}-${v}" aria-pressed="false">${t}</button>`).join('')}</div></div>`).join('') +
       `<button class="pri wide" id="fin" data-act="finish" disabled>모두 표시하면 저장할 수 있어요</button>`;
   } else {
-    const more = sets()[d.i + 1];
-    app.innerHTML = party() + `<div class="hero"><h1>${esc(d.name)} · ${d.stage}차 완료</h1><p>참 잘했어요!</p>${art('finish')}</div><div class="card"><p>모든 문장을 정답대로 말했습니다.${d.round > 1 ? ` ${d.round}번 만에 끝냈어요.` : ''}</p>
-      ${d.stage === 1 ? `<button class="pri wide" data-act="start" data-v="${d.i}-2">2차: 해석만 보고 말하기</button>` : more ? `<button class="pri wide" data-act="start" data-v="${d.i + 1}-1">다음: ${esc(more.name)}</button>` : ''}<button class="sec wide" data-act="quit">드릴 목록으로</button></div>`;
+    const more = !d.review && sets()[d.i + 1];
+    app.innerHTML = party() + `<div class="hero"><h1>${esc(d.name)}${d.review ? '' : ` · ${d.stage}차`} 완료</h1><p>참 잘했어요!</p>${art('finish')}</div><div class="card"><p>모든 문장을 정답대로 말했습니다.${d.round > 1 ? ` ${d.round}번 만에 끝냈어요.` : ''}</p>
+      ${d.stage === 1 ? `<button class="pri wide" data-act="start" data-v="${d.i}-2">2차: 해석만 보고 말하기</button>` : more ? `<button class="pri wide" data-act="start" data-v="${d.i + 1}-1">다음: ${esc(more.name)}</button>` : ''}${d.more ? `<button class="pri wide" data-act="review">남은 ${d.more}문장 더 하기</button>` : ''}<button class="sec wide" data-act="${d.review ? 'home' : 'quit'}">${d.review ? '첫 화면으로' : '드릴 목록으로'}</button></div>`;
   }
 }
 
@@ -534,13 +641,16 @@ function compare(answer, said){
 }
 
 async function saveLog(d, items, clips, marks){
-  const base = { id: S.conv.id, stage: d.stage, lang: S.lang === 'zh' ? '중국어' : '영어' }, title = S.conv.title; let bad = 0;
-  for (let i = 0; i < items.length; i++) {
-    const row = { ...base, label: `${title} ${d.name}-${i + 1}`, items: [{ ko: items[i].ko, answer: items[i].text, result: marks[i] === 'good' ? '성공' : '다시' }] };
-    try {
-      if (clips[i] && S.upload) { row.mime = clips[i].blob.type.split(';')[0]; row.audio = await b64(clips[i].blob); }
-      await api('log', row).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => api('log', row)));
-    } catch(e){ bad++; }
+  const row = { id: d.review ? '' : S.conv.id, stage: d.stage, lang: S.lang === 'zh' ? '중국어' : '영어', set: d.name, first: d.round === 1 }, title = d.review ? '' : S.conv.title;
+  const list = items.map((x,i) => ({ ko: x.ko, answer: x.text, pinyin: x.pinyin, check: x.check, result: marks[i] === 'good' ? '성공' : '다시' })), done = list.every(x => x.result === '성공');
+  const send = async (action, q) => { try { await api(action, q); return 0; } catch(e){ await new Promise(r => setTimeout(r, 1500)); try { await api(action, q); return 0; } catch(e){ return q.items.length; } } };
+  let bad = 0;
+  if (d.review) bad = await send('reviewed', { ...row, items: list });
+  else if (!S.upload || !clips.some(Boolean)) bad = await send('log', { ...row, items: list, done });
+  else for (let i = 0; i < list.length; i++) {
+    const q = { ...row, label: `${title} ${d.name}-${i + 1}`, items: [list[i]], done: done && i === list.length - 1 };
+    if (clips[i]) { q.mime = clips[i].blob.type.split(';')[0]; q.audio = await b64(clips[i].blob); }
+    bad += await send('log', q);
   }
   if (bad) toast(`연습 기록 ${bad}개를 저장하지 못했습니다. 인터넷 연결을 확인해 주세요.`);
 }
@@ -549,6 +659,23 @@ const b64 = f => new Promise((a,b) => { const r = new FileReader(); r.onload = (
 /* 버튼 */
 function sure(b, t){ if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = t; b.style.color = 'var(--red)'; return false; }
 const ACT = {
+  async review(){
+    const r = await busy('복습할 문장을 모으는 중', async () => { await S.saving; return api('review'); }); if (!r) return; if (!r.items.length) return home();
+    dropRec(); S.conv = null; S.drill = { review: true, stage: 2, name: '오늘의 복습', more: r.left, round: 1 }; again(r.items); drill(); scrollTo(0,0);
+  },
+  async hw(v){
+    const h = S.hw[v]; await open(h.conv, 'drill'); if (!S.conv || S.conv.id !== h.conv) return;
+    S.lang = h.lang === '중국어' ? 'zh' : 'en'; conv(); const i = sets().findIndex(x => x.name === h.set); if (i < 0) return toast('이 드릴을 찾지 못했습니다. 선생님께 알려 주세요.'); start(i, h.stage);
+  },
+  async noted(v, b){ if (await busy('확인하는 중', () => api('noted', { no: v }))) b.closest('.card').remove(); },
+  about(v){ const a = $('#ab'); a.hidden = false; a.textContent = v; $('#nt').focus(); },
+  async noteadd(){
+    const t = $('#nt'), a = $('#ab'); if (!t.value.trim()) return toast('한마디를 적어 주세요.');
+    const r = await busy('보내는 중', () => api('note_add', { id: S.who.id, about: a.textContent, text: t.value })); if (!r) return;
+    t.value = ''; a.textContent = ''; a.hidden = true; $('#nl').innerHTML = '<h2>선생님 한마디</h2>' + noteList(r.notes, true); toast('한마디를 보냈습니다. 회원의 첫 화면에 나타납니다.');
+  },
+  assign: assignForm, homework, hstage(v, b){ S.hwStage = +v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); },
+  async unassign(v, b){ if (!sure(b, '한 번 더 누르면 취소됩니다')) return; if (await busy('취소하는 중', () => api('unassign', { no: v }))) homework(); },
   join(v){ joining = v === 'true'; login(); }, logout, history(){ records(); }, members, pwform: pwForm, mrec(v){ records(S.members[v]); },
   async listen(v, b){
     stop(); const r = await busy('녹음을 가져오는 중', () => api('audio', { file: v })); if (!r) return;
@@ -593,7 +720,7 @@ const ACT = {
     if (!sure(b, '한 번 더 누르면 지워집니다')) return;
     if (await busy('지우는 중', () => api('remove', { id: S.conv.id }))) home();
   },
-  start(v){ const [i, st] = v.split('-'); start(+i, +st); }, quit(){ dropRec(); S.drill = null; S.tab = 'drill'; conv(); scrollTo(0,0); },
+  start(v){ const [i, st] = v.split('-'); start(+i, +st); }, quit(){ dropRec(); if (S.drill && S.drill.review) return home(); S.drill = null; S.tab = 'drill'; conv(); scrollTo(0,0); },
   go, skip(){ clearInterval(tick); listen(); }, sec(v){ S.sec = +v; store.set('sec', v); drill(); }, hear(v){ hear(+v); },
   said(){ if (rec) { if (rec.mr.state !== 'inactive') rec.mr.stop(); } else if (!mic) next(); },
   redo(){ if (rec) { clearTimeout(rec.t); rec.cancel = true; if (rec.mr.state !== 'inactive') rec.mr.stop(); rec = null; } turn(); },
@@ -602,7 +729,7 @@ const ACT = {
     if (d.items.every((x,k) => d.marks[k])) { const f = $('#fin'); f.disabled = false; f.textContent = d.items.some((x,k) => d.marks[k] === 'again') ? '저장하고 표시한 문장만 한 번 더' : '저장하고 마치기'; }
   },
   finish(){
-    const d = S.drill, left = d.items.filter((x,i) => d.marks[i] === 'again'); saveLog(d, d.items, d.clips.slice(), d.marks);
+    const d = S.drill, left = d.items.filter((x,i) => d.marks[i] === 'again'); S.saving = saveLog({ ...d }, d.items, d.clips.slice(), d.marks);
     dropRec(); if (left.length) { d.round++; again(left); } else d.phase = 'end';
     drill(); scrollTo(0,0);
   }
