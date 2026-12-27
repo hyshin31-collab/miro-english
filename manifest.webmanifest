@@ -2,7 +2,7 @@
   "id": "./",
   "name": "미로 회화",
   "short_name": "미로 회화",
-  "description": "학습 노트로 만드는 영어·중국어 회화 복습 앱",
+  "description": "학습 노트로 만드는 영어·중국어·일본어 회화 복습 앱",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
