@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>미로를 위한 회화</title>
+<title>미로 회화</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -370,7 +370,7 @@ let joining = !!invited;
 function login(){
   theme('home');
   const old = { id: $('#nm') ? $('#nm').value : '', pw: $('#pw') ? $('#pw').value : '' };
-  app.innerHTML = `<div class="hero"><h1>미로를 위한 회화</h1><p>내가 나눈 대화가 입에 붙을 때까지.</p>${art('welcome')}</div>
+  app.innerHTML = `<div class="hero"><h1>미로 회화</h1><p>내가 나눈 대화가 입에 붙을 때까지.</p>${art('welcome')}</div>
   ${seg('join', joining, [[false,'로그인'],[true,'처음이에요']])}
   <form id="login" class="card"><label for="nm">아이디</label><input type="text" id="nm" value="${esc(old.id)}" placeholder="${joining ? '한글, 영문, 숫자 2~20자' : ''}" autocomplete="username" autocapitalize="off" required>
   ${joining ? '<label for="rn">이름</label><input type="text" id="rn" placeholder="선생님이 알아볼 수 있는 이름" autocomplete="name" required>' : ''}
@@ -683,7 +683,7 @@ const ACT = {
   },
   async share(){ const c = S.conv, on = !c.shared; if (await busy('바꾸는 중', () => api('share', { id: c.id, on }))) { c.shared = on; conv(); toast(on ? '모든 회원의 첫 화면에 이 대화가 나타납니다.' : '이제 회원에게 보이지 않습니다.'); } },
   async invite(){
-    const t = `미로를 위한 회화에 초대합니다.\n\n1. 크롬이나 사파리로 열기\n${inviteLink()}\n2. '처음이에요'에서 가입하기\n가입 코드: ${S.code}`;
+    const t = `미로 회화에 초대합니다.\n\n1. 크롬이나 사파리로 열기\n${inviteLink()}\n2. '처음이에요'에서 가입하기\n가입 코드: ${S.code}`;
     try { await navigator.clipboard.writeText(t); toast('초대 글을 복사했습니다. 카카오톡이나 문자에 붙여넣으세요.'); }
     catch(e){ const x = $('#inv'); x.hidden = false; x.value = t; x.select(); toast('아래 칸의 글을 길게 눌러 복사해 주세요.'); }
   },
