@@ -206,6 +206,7 @@ main>.row>.ghost,main>.ghost,main>.row>label,main>label.row{background:#ffffffa6
 .letter{border-left:10px solid #ffd54a}.hd{font:400 22px/1.3 'Jua',sans-serif}
 .today{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;width:100%;text-align:left;background:#ffd54a;color:var(--ink)}
 .today img{border-radius:18px}.today b{display:block;font:400 24px/1.3 'Jua',sans-serif}
+textarea.short{min-height:64px}select{width:100%;min-height:50px;padding:10px;border:2px solid #aab4d4;border-radius:14px;background:#fff;margin:4px 0 14px}
 .pick{display:flex;align-items:center;gap:10px;min-height:46px;font-weight:400}.pick input{width:22px;height:22px;flex:none}
 input[type=date]{width:100%;min-height:50px;padding:12px;border:2px solid #aab4d4;border-radius:14px;background:#fff;margin:4px 0 14px}
 form button.wide{margin-top:4px}
@@ -249,6 +250,7 @@ const store = { get(k){ try { return localStorage.getItem('rp_'+k) || ''; } catc
 const S = { token: store.get('token'), me: null, items: [], text: '', title: '', newLang: store.get('lang') || '영어',
   conv: null, tab: 'script', lang: 'en', orig: false, showKo: true, rate: 1, upload: store.get('upload') === 'yes', saving: null, drill: null, sec: +store.get('sec') || 5 };
 const ICON = {
+  pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.250V21h3.750L17.800 9.940l-3.750-3.750L3 17.250zM20.700 7.040a1 1 0 0 0 0-1.410l-2.340-2.340a1 1 0 0 0-1.410 0l-1.830 1.830 3.750 3.750 1.830-1.830z"/></svg>',
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.500-4zM14 3.200v2.100a7 7 0 0 1 0 13.400v2.100a9 9 0 0 0 0-17.600z"/></svg>',
   star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 17.300 6.200 3.700-1.600-7L22 9.200l-7.200-.6L12 2 9.200 8.600 2 9.200 7.500 14l-1.700 7z"/></svg>'
 };
@@ -352,7 +354,7 @@ function theme(t){ if (document.body.dataset.t !== t) scene(t); document.body.da
 const ART = { welcome: ['Hello!', '책을 들고 인사하는 선생님과 미로 정원에서 지도를 든 코기'], cafe: ['One latte, please!', '카페에서 커피를 마시는 선생님과 커다란 라테 앞의 코기'], market: ['多少钱？', '야시장에서 만두를 가리키는 선생님과 요리사 모자를 쓴 코기'], directions: ['Turn left!', '왼쪽을 가리키는 선생님과 가방을 메고 달리는 코기'], cheer: ['加油！', '엄지를 든 선생님과 지도를 두른 코기'], finish: ['We did it!', '불꽃놀이 아래에서 하이파이브하는 선생님과 메달을 건 코기'] };
 const art = (n, c) => `<button type="button" class="art ${c || ''}" data-act="say" data-v="${ART[n][0]}" aria-label="${ART[n][1]}. 눌러서 듣기"><img src="img/${n}.webp" alt="" width="1080" height="720"></button>`;
 const party = () => '<div class="party" aria-hidden="true">' + Array.from({ length: 36 }, (x,i) => `<i class="c${i % 4}" style="left:${(i * 37) % 100}%;animation-delay:${(i % 9) * .12}s;${i % 3 ? '' : '--c:#2446c8'}"></i>`).join('') + '</div>';
-const seg = (act, cur, opts) => `<div class="seg">${opts.map(([v,t]) => `<button data-act="${act}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join('')}</div>`;
+const seg = (act, cur, opts) => `<div class="seg">${opts.map(([v,t]) => `<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join('')}</div>`;
 const LANG = { en: '영어', zh: '중국어', ja: '일본어' }, code = l => l === '중국어' ? 'zh' : l === '일본어' ? 'ja' : 'en';
 const T = o => o[S.lang] || '';
 const Rd = o => (S.lang === 'zh' ? o.pinyin : S.lang === 'ja' ? o.yomi : '') || ''; // 병음이나 가나 읽기
@@ -485,6 +487,7 @@ function make(){
     ${seg('newLang', S.newLang, [['영어','영어'],['중국어','중국어'],...(S.v >= 4 ? [['일본어','일본어']] : []),['영어+중국어','영어+중국어']])}<button class="sec wide" data-act="copy">요청문 복사</button><textarea id="ask" aria-label="요청문" hidden readonly></textarea></details>${S.v >= 4 ? '<button class="sec wide" data-act="jasample">일본어 예시 대화 넣어 보기</button>' : ''}`;
 }
 async function open(id, tab){
+  if (!S.conv || S.conv.id !== id) S.editing = false;
   const c = await busy('대화를 여는 중', () => api('get', { id })); if (!c) return;
   if (c.lang === '일본어') { c.lines.forEach(l => addJa(l.original, l.ja)); c.points.forEach(p => addJa(p.before, p.after)); c.phrases.forEach(p => addJa(p.ja, p.exJa)); c.drills.forEach(r => addJa(r.ja)); }
   S.conv = c; if (!c.mine) { const k = store.get('star_' + S.me.id + c.id).split(','); c.lines.forEach(l => l.star = k.includes(l.no)); } S.lang = code(c.lang); S.tab = tab || 'script'; S.orig = false; S.drill = null; conv(); scrollTo(0,0);
@@ -502,17 +505,18 @@ function conv(){
   if (S.tab === 'script') {
     app.innerHTML = head() + `<div class="bar"><div class="row"><button class="pri grow" id="all" data-act="all">전체 듣기</button>
       <button class="sec" data-act="rate" aria-label="읽는 속도">${S.rate}배속</button></div></div>
-      <div class="row"><button class="ghost" data-act="orig">${S.orig ? '다듬은 문장 보기' : '원문 보기'}</button><button class="ghost" data-act="ko">${S.showKo ? '한글 숨기기' : '한글 보기'}</button></div>
+      <div class="row"><button class="ghost" data-act="orig">${S.orig ? '다듬은 문장 보기' : '원문 보기'}</button><button class="ghost" data-act="ko">${S.showKo ? '한글 숨기기' : '한글 보기'}</button>${canEdit() ? `<button class="ghost" data-act="editing">${S.editing ? '고치기 끝내기' : '문장 고치기'}</button>` : ''}</div>
       <div class="chat">${c.lines.map((l,i) => `<div class="ln ${l.speaker === '나' ? 'me' : ''}"><div class="bub"><div class="who">${esc(l.speaker)}</div>
         <div class="tx">${S.orig ? esc(l.original) : fmt(T(l))}</div>${S.orig ? '' : Py(l)}${S.showKo ? `<div class="ko">${fmt(l.ko)}</div>` : ''}</div>
-        <button class="ic" data-act="line" data-v="${i}" aria-label="이 문장 듣기">${ICON.play}</button></div>`).join('')}</div>
+        ${S.editing && canEdit() && !S.orig ? `<button class="ic" data-act="ledit" data-v="${i}" aria-label="이 문장 고치기">${ICON.pen}</button>` : `<button class="ic" data-act="line" data-v="${i}" aria-label="이 문장 듣기">${ICON.play}</button>`}</div>`).join('')}</div>
       ${S.me.admin ? `<button class="sec wide" style="margin-top:14px" data-act="share">${c.shared ? '나눠 주기 그만하기' : '모든 회원에게 나눠 주기'}</button>` : ''}${c.mine || S.me.admin ? '<button class="ghost wide" data-act="remove">이 대화 지우기</button>' : ''}`;
   } else if (S.tab === 'points') {
     const mine = x => !x.lang || x.lang === S.lang, pt = c.points.filter(mine), tips = c.tips.filter(mine);
-    app.innerHTML = head() + `<h2>다듬어 볼 표현 ${pt.length}개</h2>` + (pt.map(p => { const err = p.type === '오류 수정'; return `<div class="card"><div class="row"><span class="tag ${err ? '' : 'b'}">${esc(p.type)}</span><span class="soft">${esc(p.cat)}</span></div>
+    const can = canEdit();
+    app.innerHTML = head() + (can ? `<div class="row" style="margin-bottom:6px"><button class="pri grow" data-act="padd">표현 직접 넣기</button><button class="sec grow" data-act="ppaste">표 붙여넣기</button></div>` : '') + `<h2>다듬어 볼 표현 ${pt.length}개</h2>` + (pt.map(p => { const err = p.type === '오류 수정'; return `<div class="card"><div class="row"><span class="tag ${err ? '' : 'b'}">${esc(p.type)}</span><span class="soft">${esc(p.cat)}</span></div>
       <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="grow" style="padding-top:8px"><div class="${err ? 'old' : 'soft'}" style="font-size:16px">${esc(p.before)}</div>${p.beforePinyin ? `<div class="py"><i>${esc(p.beforePinyin)}</i></div>` : ''}
       <div class="new ${err ? '' : 'b'}">${esc(p.after)}</div>${p.afterPinyin ? `<div class="py"><i>${esc(p.afterPinyin)}</i></div>` : ''}</div>
-      <button class="ic" data-act="say" data-v="${esc(p.after)}" aria-label="듣기">${ICON.play}</button></div><div class="why">${esc(p.why)}</div></div>`; }).join('') || '<div class="card">이 언어로 다듬을 표현은 없습니다. 시트의 [포인트] 탭에 직접 적어도 됩니다.</div>') +
+      <button class="ic" data-act="say" data-v="${esc(p.after)}" aria-label="듣기">${ICON.play}</button></div>${p.why ? `<div class="why">${esc(p.why)}</div>` : ''}${can ? `<div class="row" style="margin-top:6px"><button class="ghost" style="padding-left:0" data-act="pedit" data-v="${c.points.indexOf(p)}">고치기</button><button class="ghost" data-act="pdel" data-v="${c.points.indexOf(p)}">지우기</button></div>` : ''}</div>`; }).join('') || `<div class="card">${can ? '아직 다듬은 표현이 없습니다. 하나씩 직접 넣거나, ChatGPT가 정리해 준 표를 붙여넣어 보세요.' : '이 언어로 다듬을 표현은 없습니다.'}</div>`) +
       (c.phrases.length ? `<h2>입에 붙일 표현</h2>` + c.phrases.map(p => { const { text: e, read } = Ex(p); return `<div class="card"><div class="tx"><b>${esc(T(p))}</b></div>${Py(p)}<div class="ko">${esc(p.ko)}</div>
       ${e ? `<div class="why row" style="flex-wrap:nowrap"><div class="grow"><div>${esc(e)}</div>${read ? `<div class="py">${esc(read)}</div>` : ''}<div class="ko">${esc(p.exKo)}</div></div><button class="ic" data-act="say" data-v="${esc(e)}" aria-label="예문 듣기">${ICON.play}</button></div>` : ''}</div>`; }).join('') : '') +
       (tips.length ? `<h2>복습 팁</h2>` + tips.map(t => `<div class="card"><b>${esc(t.title)}</b><div>${fmt(t.body)}</div></div>`).join('') : '') +
@@ -521,6 +525,50 @@ function conv(){
 }
 
 /* 드릴: 세 문장이 한 세트 */
+const canEdit = () => S.v >= 5 && (S.conv.mine || S.me.admin);
+const reading = { zh: ['병음', '예: wǒ hǎoxiàng fāshāo le'], ja: ['읽는 법', '예: げんきです'] };
+/* 이미 올린 대화 다듬기 */
+function pointForm(i){
+  const c = S.conv, p = i === undefined ? { type: '자연스러운 표현' } : c.points[i], rd = reading[S.lang]; S.ptype = p.type; theme('points');
+  app.innerHTML = `<button class="ghost" data-act="tab" data-v="points">← ${esc(c.title)}</button><h1>${i === undefined ? '다듬을 표현 넣기' : '다듬은 표현 고치기'}</h1><form id="pfm" class="card">
+    ${i === undefined ? `<label for="pl">대본에서 고르기</label><select id="pl"><option value="">직접 쓸게요</option>${c.lines.map((l,k) => T(l) ? `<option value="${k}">${esc(l.speaker)}: ${esc(plain(T(l)))}</option>` : '').join('')}</select>` : ''}
+    <label for="pb">기존 표현</label><textarea id="pb" class="short">${esc(p.before)}</textarea>
+    ${rd ? `<label for="pbr">기존 표현 ${rd[0]} (선택)</label><input type="text" id="pbr" value="${esc(p.beforePinyin)}">` : ''}
+    <label for="pa">다듬은 표현</label><textarea id="pa" class="short" required>${esc(p.after)}</textarea>
+    ${rd ? `<label for="par">다듬은 표현 ${rd[0]} (선택)</label><input type="text" id="par" value="${esc(p.afterPinyin)}" placeholder="${rd[1]}">` : ''}
+    <label>종류</label>${seg('ptype', S.ptype, [['오류 수정','오류 수정'],['자연스러운 표현','더 자연스럽게']])}
+    <label for="pw">이유 (선택)</label><textarea id="pw" class="short" placeholder="예: 회화에서는 grab이 더 가벼워요.">${esc(p.why)}</textarea>
+    <label for="pc">어떤 대목인가요? (선택)</label><input type="text" id="pc" value="${esc(p.cat)}" placeholder="예: 첫인사">
+    <button class="pri wide">저장하기</button>${i === undefined ? '<button class="sec wide" name="more" value="1" style="margin-bottom:0">저장하고 하나 더 넣기</button>' : ''}</form>`;
+  scrollTo(0,0); const v = x => $(x) ? $(x).value.trim() : '';
+  if ($('#pl')) $('#pl').onchange = e => { const l = c.lines[e.target.value]; $('#pb').value = $('#pa').value = l ? plain(T(l)) : ''; if (rd) $('#pbr').value = $('#par').value = l ? Rd(l) : ''; };
+  $('#pfm').onsubmit = async e => {
+    e.preventDefault(); const more = e.submitter && e.submitter.name === 'more';
+    const ok = await busy('저장하는 중', () => api('point_save', { id: c.id, no: p.no || '', point: { lang: S.lang, cat: v('#pc'), type: S.ptype, before: v('#pb'), beforePinyin: v('#pbr'), after: v('#pa'), afterPinyin: v('#par'), why: v('#pw') } }));
+    if (!ok) return; await reload('points'); if (more) pointForm(); toast('저장했습니다.');
+  };
+}
+async function reload(tab){ const l = S.lang, id = S.conv.id; await open(id, tab); if (S.conv && S.conv.id === id && S.lang !== l) { S.lang = l; conv(); } }
+function refineForm(){
+  const c = S.conv; theme('points');
+  app.innerHTML = `<button class="ghost" data-act="tab" data-v="points">← ${esc(c.title)}</button><h1>표 붙여넣기</h1>
+  <div class="card"><label for="rt">다듬기 표나 글</label><textarea id="rt" style="min-height:200px" placeholder="ChatGPT가 정리해 준 표를 그대로 붙여넣으세요.&#10;&#10;이렇게 써도 됩니다.&#10;I went to get a burger. → I grabbed a burger. (grab이 더 가벼워요)"></textarea>
+  <button class="pri wide" data-act="papply">이 대화에 넣기</button><p class="soft" style="margin:0">지금 있는 내용에 덧붙입니다. 똑같은 표현은 두 번 들어가지 않습니다. 드릴과 복습 팁이 함께 있으면 그것도 넣습니다.</p></div>
+  <div class="card"><b>정리한 표가 아직 없다면</b><p style="margin-top:6px">요청문에는 이 대화의 대본이 들어 있습니다. 복사해서 ChatGPT나 Claude에 보내고, 받은 답을 위 칸에 붙여넣으세요. 다듬은 표현, 복습 팁, 녹음 드릴이 한꺼번에 들어갑니다.</p><button class="sec wide" style="margin:0" data-act="pprompt">요청문 복사</button><textarea id="ask" aria-label="요청문" hidden readonly></textarea></div>`;
+  scrollTo(0,0);
+}
+function lineForm(i){
+  const c = S.conv, l = c.lines[i], rd = reading[S.lang], was = T(l); S.ptype = '자연스러운 표현'; theme('points');
+  app.innerHTML = `<button class="ghost" data-act="tab" data-v="script">← ${esc(c.title)}</button><h1>대본 문장 고치기</h1><form id="lf" class="card"><div class="soft">${esc(l.speaker)}</div>
+    <label for="lt">문장</label><textarea id="lt" class="short" required>${esc(was)}</textarea>${rd ? `<label for="lr">${rd[0]}</label><textarea id="lr" class="short">${esc(Rd(l))}</textarea>` : ''}
+    <label for="lk">한글 뜻</label><textarea id="lk" class="short">${esc(l.ko)}</textarea><p class="soft">**별표 두 개**로 감싼 부분은 굵게 보입니다.</p>
+    <label class="pick"><input type="checkbox" id="lp"> 바뀐 내용을 다듬기에도 넣기</label><div id="lx" hidden><label>종류</label>${seg('ptype', S.ptype, [['오류 수정','오류 수정'],['자연스러운 표현','더 자연스럽게']])}<label for="lw">이유 (선택)</label><textarea id="lw" class="short"></textarea></div>
+    <button class="pri wide" style="margin-bottom:0">저장하기</button></form>`;
+  scrollTo(0,0); $('#lp').onchange = e => $('#lx').hidden = !e.target.checked;
+  $('#lf').onsubmit = async e => { e.preventDefault();
+    const ok = await busy('저장하는 중', () => api('line_save', { id: c.id, no: l.no, lang: S.lang, text: $('#lt').value, read: rd ? $('#lr').value.trim() : '', ko: $('#lk').value.trim(), point: $('#lp').checked, type: S.ptype, why: $('#lw').value.trim() }));
+    if (ok) { await reload('script'); const n = document.querySelectorAll('.ln')[i]; if (n) n.scrollIntoView({ block: 'center' }); toast('문장을 고쳤습니다.'); } };
+}
 function sets(){
   const c = S.conv, out = [], by = {};
   c.drills.forEach(r => { const text = T(r); if (!text || !r.ko) return;
@@ -668,6 +716,21 @@ const b64 = f => new Promise((a,b) => { const r = new FileReader(); r.onload = (
 /* 버튼 */
 function sure(b, t){ if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = t; b.style.color = 'var(--red)'; return false; }
 const ACT = {
+  padd(){ pointForm(); }, pedit(v){ pointForm(+v); }, ppaste: refineForm, ledit(v){ lineForm(+v); },
+  editing(){ S.editing = !S.editing; S.orig = false; conv(); if (S.editing) toast('고칠 문장 옆의 연필을 누르세요.'); },
+  ptype(v, b){ S.ptype = v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); },
+  async pdel(v, b){ if (!sure(b, '한 번 더 누르면 지워집니다')) return; const y = scrollY; if (await busy('지우는 중', () => api('point_remove', { id: S.conv.id, no: S.conv.points[v].no }))) { await reload('points'); scrollTo(0, y); } },
+  async papply(){
+    const text = $('#rt').value; if (!text.trim()) return toast('표나 글을 붙여넣어 주세요.');
+    const r = await busy('표를 읽는 중', () => api('refine', { id: S.conv.id, text })); if (!r) return; await reload('points');
+    const got = [['다듬은 표현', r.points, '개'], ['익힐 표현', r.phrases, '개'], ['복습 팁', r.tips, '개'], ['드릴', r.drills, '문장']].filter(x => x[1]).map(x => `${x[0]} ${x[1]}${x[2]}`);
+    toast(got.length ? '넣었습니다: ' + got.join(', ') : '이미 모두 들어 있는 내용입니다.');
+  },
+  async pprompt(){
+    const r = await busy('요청문을 준비하는 중', () => api('refine_prompt', { id: S.conv.id })); if (!r) return;
+    try { await navigator.clipboard.writeText(r.prompt); toast('복사했습니다. ChatGPT나 Claude에 붙여넣고, 받은 답을 여기로 가져오세요.'); }
+    catch(e){ const t = $('#ask'); t.hidden = false; t.value = r.prompt; t.select(); toast('아래 칸의 글을 길게 눌러 복사해 주세요.'); }
+  },
   async jasample(){ const r = await busy('예시를 넣는 중', () => api('sample', { lang: '일본어' })); if (r) open(r.id); },
   async review(){
     const r = await busy('복습할 문장을 모으는 중', async () => { await S.saving; return api('review'); }); if (!r) return; if (!r.items.length) return home();
